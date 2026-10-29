@@ -1,2 +1,99 @@
-# mythosgraph
-A hybrid RAG system combining knowledge graphs and vector search to explore Greek mythology through evidence-based answers.
+🏛️ MythosGraph
+
+An Evidence-Grounded Greek Mythology Knowledge System
+
+MythosGraph is an open-source project that aims to explore Greek mythology through a Hybrid Retrieval-Augmented Generation (RAG) system, combining vector search and knowledge graphs.
+
+The system will process historical texts in multiple formats, including PDF, XML, and TXT, to extract mythological entities, identify relationships, and generate evidence-based answers with references to original sources.
+
+🎯 Project Goals
+
+* Build a document ingestion pipeline for PDF, XML, and TXT sources.
+* Extract mythological entities and relationships using LLMs.
+* Construct a source-aware knowledge graph.
+* Implement semantic search using vector embeddings.
+* Combine graph retrieval and vector search in a Hybrid RAG architecture.
+* Generate answers with traceable source citations.
+* Identify and compare conflicting mythological narratives.
+* Evaluate Vector RAG, Graph RAG, and Hybrid RAG approaches.
+
+🏗️ Planned Architecture
+
+           PDF / XML / TXT
+                  |
+           Data Ingestion
+                  |
+           Text Processing
+                  |
+          +-------+-------+
+          |               |
+     Embeddings      LLM Extraction
+          |               |
+        Qdrant           Neo4j
+          |               |
+          +-------+-------+
+                  |
+           Hybrid Retrieval
+                  |
+                 LLM
+                  |
+       Answer + Sources + Graph
+
+🛠️ Planned Tech Stack
+
+Component	Technology
+Programming Language	Python
+PDF Processing	PyMuPDF
+XML Processing	lxml
+Vector Embeddings	Sentence Transformers
+Vector Database	Qdrant
+Graph Database	Neo4j
+LLM	OpenAI API
+Backend	FastAPI
+Frontend	React
+Graph Visualization	Cytoscape.js
+Testing	Pytest
+
+📚 Data Sources
+
+The project plans to use publicly accessible historical texts, including:
+
+* Theogony — Hesiod
+* Bibliotheca — Pseudo-Apollodorus
+* The Age of Fable — Thomas Bulfinch
+* Perseus Digital Library — Ancient Greek literature in TEI XML format
+
+Specific editions, translations, and licensing conditions will be verified before ingestion.
+
+🗺️ Development Roadmap
+
+* Phase 0 — Project Setup
+* Phase 1 — Data Collection
+* Phase 2 — Document Ingestion
+* Phase 3 — Text Processing
+* Phase 4 — Vector RAG
+* Phase 5 — Knowledge Extraction
+* Phase 6 — Knowledge Graph Construction
+* Phase 7 — Hybrid RAG
+* Phase 8 — Evaluation
+* Phase 9 — Application & Portfolio
+
+🔬 Evaluation
+
+The project aims to compare three retrieval approaches:
+
+1. Vector RAG
+2. Graph RAG
+3. Hybrid RAG
+
+Evaluation will focus on answer correctness, retrieval quality, citation accuracy, relationship extraction, latency, and API cost.
+
+🚧 Project Status
+
+Current Phase: 0 — Project Setup
+
+The project is in its initial development stage. The architecture and technology stack are preliminary and may evolve based on implementation and evaluation results.
+
+📄 License
+
+A software license will be selected during project setup. Source documents and datasets may have separate licensing requirements.
