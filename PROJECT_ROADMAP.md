@@ -196,7 +196,7 @@ Entityهای آغازین می توانند `Deity`، `Hero`، `MythologicalBein
 
 **معیار خروج:** هر سه parser خروجی schema-versioned می دهند؛ همه passageها به source canonical برمی گردند؛ تست ها و نمونه review دستی سبزند.
 
-**وضعیت فعلی:** parserهای XML، PDF و TXT و Task 2.4 validation مشترک در 2026-10-31 تکمیل شدند. سه TEI ingestor تعداد 602 passage، دو PDF ingestor تعداد 851 passage و TXT ingestor هدفمند Theogony تعداد 119 passage محلی تولید می کنند. audit deterministic زنجیره raw hash -> Source -> Document -> Passage را برای 6 منبع، 6 سند و 1572 passage بدون duplicate یا empty text تأیید می کند. همه خروجی های مشتق شده فقط در `data/processed/` ignored نگهداری می شوند. Task 2.5، offsets/ranges دقیق تر و serialization مستقل Document هنوز باز هستند.
+**وضعیت فعلی:** parserهای XML، PDF و TXT، validation مشترک Task 2.4 و error matrix/sample review Task 2.5 در 2026-10-31 تکمیل شدند. audit deterministic زنجیره raw hash -> Source -> Document -> Passage را برای 6 منبع، 6 سند و 1572 passage بدون duplicate یا empty text تأیید می کند و 47 تست سبز است. با این حال فاز 2 هنوز بسته نیست: TEI `<note>`ها از body حذف می شوند ولی Passage جدا ندارند، درحالی‌که Task 2.2 noteهای جدا را خواسته است. PDF quality filtering، offsets/ranges دقیق تر و serialization مستقل Document نیز باز هستند؛ quality filtering در فاز 3 قابل انجام است.
 
 ### فاز 3 - پردازش متن
 
@@ -326,9 +326,9 @@ Entityهای آغازین می توانند `Deity`، `Hero`، `MythologicalBein
 
 ## 7. ترتیب عملی از وضعیت امروز
 
-Taskهای parser برای XML، PDF و TXT و validation مشترک Task 2.4 تکمیل شده اند؛ provenance فاز 1 نیز برای توسعه محلی تکمیل شده است. ترتیب بعدی:
+Taskهای parser، validation مشترک و error matrix تکمیل شده اند؛ provenance فاز 1 نیز برای توسعه محلی تکمیل شده است. ترتیب بعدی:
 
-1. Task 2.5 برای error matrix، malformed inputs و sample review هر سه قالب.
+1. تصمیم و اجرای سیاست TEI note برای برطرف کردن gap صریح Task 2.2.
 2. بستن فاز 2 و سپس طراحی chunking citation-safe فاز 3.
 
 نقطه دقیق اجرا و معیار پذیرش همیشه در `PROJECT_STATUS.md` نگهداری می شود.
@@ -403,6 +403,7 @@ uv run python scripts/ingest_tei.py
 uv run python scripts/ingest_pdf.py
 uv run python scripts/ingest_txt.py
 uv run python scripts/validate_ingestion.py
+uv run python scripts/review_ingestion_samples.py
 ```
 
 ### guardrailهای repository
