@@ -37,7 +37,7 @@ def write_pdf_fixture(path: Path) -> None:
     with pymupdf.open() as document:
         first_page = document.new_page(width=432, height=648)
         first_page.insert_text((197, 42), "Theogony", fontsize=10)
-        first_page.insert_text((54, 100), "First body passage.", fontsize=10)
+        first_page.insert_text((54, 100), "First body passage: café.", fontsize=10)
         first_page.draw_line((54, 554), (162, 554), width=0.5)
         first_page.insert_text((54, 575), "1 A synthetic footnote.", fontsize=9)
         first_page.insert_text((210, 615), "1", fontsize=9)
@@ -93,8 +93,17 @@ def test_ingest_pdf_creates_body_and_footnote_passages(tmp_path: Path):
 
     assert body["reference"] == "PDF page 1 (printed page 1)"
     assert body["page"] == 1
-    assert body["text"] == "First body passage."
+    assert body["text"] == "First body passage: café."
     assert footnotes["section"] == "footnotes"
     assert footnotes["page"] == 1
     assert footnotes["text"] == "1 A synthetic footnote."
     assert second_body["reference"] == "PDF page 3 (printed page 2)"
+
+
+def test_ingest_pdf_rejects_corrupt_file(tmp_path: Path):
+    pdf_path = tmp_path / "corrupt.pdf"
+    pdf_path.write_bytes(b"This is not a valid PDF file.")
+    source = make_pdf_source(str(pdf_path))
+
+    with pytest.raises(pymupdf.FileDataError):
+        ingest_pdf(pdf_path, source)
