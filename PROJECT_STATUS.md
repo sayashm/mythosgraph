@@ -6,11 +6,11 @@
 
 **شاخه:** `main`
 
-**Implementation checkpoint:** `d885841` - `fix: separate footnotes in scanned PDFs`
+**Implementation checkpoint:** `7012369` - `feat: add reproducible Theogony TXT ingestion`
 
 **Remote baseline:** `423baf0` - `origin/main` هنگام ممیزی
 
-**Active task:** Task 2.1 PDF ingestion complete; next task is 2.3 TXT ingestion
+**Active task:** Task 2.3 TXT ingestion complete; next task is Phase 2 validation closure
 
 **قاعده این سند:** فقط شواهدی که از فایل های محلی، Git یا اجرای مستقیم فرمان ها به دست آمده اند «تأییدشده» محسوب می شوند.
 
@@ -23,11 +23,11 @@
 
 ## 2. خلاصه اجرایی
 
-MythosGraph اکنون یک مخزن Python 3.12 با ساختار اولیه، Ruff، pytest و CI دارد. شش فایل منبع محلی در سه قالب TXT، TEI XML و PDF ثبت شده اند. قرارداد schema نسخه `1.0` برای `Source`، `Document` و `Passage` پیاده شده و manifest مرجع canonical source ID است. سه منبع TEI XML در اجرای فعلی 602 passage تولید می کنند. دو PDF نیز به 509 passage متن اصلی و 342 passage پاورقی تبدیل می شوند؛ در نتیجه 851 passage محلی PDF وجود دارد.
+MythosGraph اکنون یک مخزن Python 3.12 با ساختار اولیه، Ruff، pytest و CI دارد. شش فایل منبع محلی در سه قالب TXT، TEI XML و PDF ثبت شده اند. قرارداد schema نسخه `1.0` برای `Source`، `Document` و `Passage` پیاده شده و manifest مرجع canonical source ID است. سه منبع TEI XML تعداد 602 passage، دو PDF تعداد 851 passage و TXT هدفمند Theogony تعداد 119 passage تولید می کنند؛ در مجموع 1572 passage محلی schema v1.0 وجود دارد.
 
 Task 2.0 تکمیل، محلی تأیید و در checkpoint `6d104f6` ثبت شده است: source IDها با `data/sources.json` منطبق اند، هر passage ده فیلد استاندارد دارد و سه ingestor تست مستقیم دارند. provenance فاز 1 نیز برای توسعه محلی بسته شده است: URL دقیق، تاریخ دریافت با basis مشخص، upstream revision/fingerprint، hash و سیاست بازنشر هر شش منبع ثبت و validate شده اند. موارد حقوقی حل نشده صریحا محدود باقی مانده اند و به عنوان مجوز قطعی معرفی نمی شوند.
 
-Task 2.1 تکمیل شده است: parser صفحه به صفحه، تشخیص running header و page label، جداسازی پاورقی با خط یا fallback اندازه فونت، تبدیل به Passage و runner بازتولیدپذیر وجود دارد. هر دو PDF محلی بدون crash پردازش شده اند و گزارش صفحات خالی با گزارش quality برابر است. این وضعیت هنوز پایان فاز 2 نیست؛ TXT parser ساخته نشده و offsets/ranges دقیق citation هنوز تعریف نشده اند. فایل های خام و پردازش شده طبق `.gitignore` در Git نگهداری نمی شوند و commitهای محلی هنوز push نشده اند.
+Taskهای 2.1 و 2.3 تکمیل شده اند. PDF parser صفحه، header/footer، page label و پاورقی را مدیریت می کند. TXT parser فقط target work اعلام شده در manifest، یعنی Theogony، را از مجموعه Gutenberg جدا می کند: 88 passage بدنه بر اساس line range و 31 endnote مرتبط. فایل های خام و پردازش شده طبق `.gitignore` در Git نگهداری نمی شوند و commitهای محلی هنوز push نشده اند. پیش از ورود به فاز 3، audit نهایی Taskهای 2.4 و 2.5 برای validation مشترک و خطاهای باقی مانده لازم است.
 
 ## 3. وضعیت Git و مرز وضعیت تأییدشده
 
@@ -47,6 +47,7 @@ Task 2.1 تکمیل شده است: parser صفحه به صفحه، تشخیص ru
 - dependencyهای فعلی و lockfile در checkpoint `6d104f6`.
 - PDF page extractor و ingestor با body/footnote Passageهای جدا.
 - runner محلی `scripts/ingest_pdf.py` و تست های blank page، Unicode، page numbering، canonical ID و PDF خراب.
+- TXT ingestor هدفمند Theogony با line range/endnote، runner محلی و تست های UTF-8، duplicate، boundary و parser errors.
 
 ### وضعیت پس از checkpoint
 
@@ -55,6 +56,7 @@ checkpoint اصلی با این مرز ساخته شد:
 - **Commit:** `6d104f6` شامل کد، manifest، تست ها، گزارش های منبع، `pyproject.toml` و `uv.lock` است.
 - **Handoff:** `PROJECT_STATUS.md` و `PROJECT_ROADMAP.md` در commit `1bfb04b` ثبت شده اند.
 - **PDF checkpoints:** `54c5a76` برای canonical Passageها، `1804f38` برای runner، `16a8b3a` برای edge tests و `d885841` برای پاورقی PDF اسکن شده.
+- **TXT checkpoint:** `7012369` شامل parser، runner، پنج تست unit و یک تست integration فایل واقعی است.
 - **Ignored:** فایل `.env`، همه فایل های `data/raw/`، همه خروجی های `data/processed/`، cacheها و `.DS_Store`.
 - **Remote:** شاخه محلی پس از checkpoint از `origin/main` جلوتر است؛ push و CI راه دور انجام نشده اند.
 
@@ -73,7 +75,7 @@ mythosgraph/
 ├── data/
 │   ├── sources.json                  # manifest شش منبع؛ tracked و در task فعلی modified
 │   ├── raw/{pdf,txt,xml}/             # فایل های منبع؛ ignored
-│   ├── processed/                    # JSONهای TEI/PDF و گزارش PDF؛ ignored
+│   ├── processed/                    # شش JSON passage و گزارش های PDF/TXT؛ ignored
 │   └── chunks/                       # فقط placeholder
 ├── docs/
 │   ├── mvp_scope.md                  # دامنه MVP؛ tracked
@@ -83,12 +85,14 @@ mythosgraph/
 │   ├── ingest_library.py             # اجرای تک منبع Library؛ tracked
 │   ├── ingest_tei.py                 # اجرای سه منبع TEI؛ tracked
 │   ├── ingest_pdf.py                 # اجرای دو منبع PDF و گزارش quality؛ tracked
+│   ├── ingest_txt.py                 # اجرای Theogony از مجموعه TXT و گزارش؛ tracked
 │   └── validate_sources.py           # validation provenance و hash فایل های محلی
 ├── src/mythosgraph/
 │   ├── processing/xml_extractor.py   # حذف note و نرمال سازی فاصله ها؛ tracked
 │   ├── ingestion/schema.py           # Source/Document/Passage schema v1.0؛ tracked
 │   ├── ingestion/tei_ingestor.py     # Library/Epitome/Theogony؛ tracked
 │   ├── ingestion/pdf_ingestor.py     # extraction صفحه، footnote و canonical Passage؛ tracked
+│   ├── ingestion/txt_ingestor.py     # Theogony line range/endnote ingestion؛ tracked
 │   └── {embeddings,evaluation,extraction,graph,retrieval}/
 │                                      # فعلا فقط placeholder
 └── tests/
@@ -96,6 +100,7 @@ mythosgraph/
     ├── test_basic.py
     ├── test_ingestion_schema.py
     ├── test_pdf_ingestor.py
+    ├── test_txt_ingestor.py
     └── test_xml_extractor.py
 ```
 
@@ -110,18 +115,19 @@ Document(schema_version, document_id, source_id, type, language, hash)
         v
 سه TEI XML -> clean_text() -> سه ingestor
 دو PDF -> page/header/footer/footnote extraction -> PDF ingestor
+یک TXT collection -> Theogony boundary/line range/endnote -> TXT ingestor
         |
         v
 Passage(schema_version, passage_id, document_id, source_id,
         source_type, language, reference, section, page, text)
         |
         v
-پنج فایل JSON schema v1.0 + گزارش محلی PDF
+شش فایل JSON schema v1.0 + گزارش های محلی PDF/TXT
 ```
 
 ### اجزایی که فقط طراحی شده اند و هنوز وجود ندارند
 
-- ingestion برای TXT.
+- audit نهایی validation مشترک هر سه قالب و parser-error matrix فاز 2.
 - ذخیره مستقل رکوردهای `Document` و editorial noteها؛ offsets/ranges دقیق citation.
 - chunking و metadata قابل ردیابی.
 - embedding و Qdrant.
@@ -151,6 +157,8 @@ Passage(schema_version, passage_id, document_id, source_id,
 | PDF ingestion | استخراج صفحه، حذف header/footer، جداسازی پاورقی و تبدیل canonical برای هر دو PDF وجود دارد | تأییدشده - کد، تست و اجرای 2026-10-31 |
 | خروجی Hesiod PDF | 50 body + 19 footnote passage؛ صفحات خالی 2 و 4؛ صفحه 51 فقط header/footer | تأییدشده - اجرای 2026-10-31 |
 | خروجی Apollodorus PDF | 459 body + 323 footnote passage؛ 13 صفحه بدون text layer مطابق گزارش quality | تأییدشده - اجرای 2026-10-31 |
+| TXT ingestion | فقط Theogony از collection استخراج می شود؛ اثر بعدی و Gutenberg license وارد passageها نمی شوند | تأییدشده - کد، تست و اجرای 2026-10-31 |
+| خروجی Evelyn-White TXT | 88 line-range passage + 31 endnote؛ 119 ID یکتا و بدون متن خالی | تأییدشده - اجرای 2026-10-31 |
 | خروجی Library | 209 passage از `1.1.1` تا `3.16.2` | تأییدشده - اجرای 2026-10-31 |
 | خروجی Epitome | 177 passage از `1.1` تا `7.40` | تأییدشده - اجرای 2026-10-31 |
 | خروجی Theogony | 216 passage از marker `1` تا `1020` | تأییدشده - اجرای 2026-10-31 |
@@ -165,7 +173,7 @@ Passage(schema_version, passage_id, document_id, source_id,
 ```text
 uv run ruff format --check .  -> 16 files already formatted
 uv run ruff check .           -> All checks passed
-uv run pytest -q              -> 15 passed, 7 PyMuPDF/SWIG deprecation warnings
+uv run pytest -q              -> 21 passed, 7 PyMuPDF/SWIG deprecation warnings
 uv run python scripts/validate_sources.py
   -> 6 source records and local files validated
 uv run python scripts/ingest_tei.py
@@ -175,6 +183,8 @@ uv run python scripts/ingest_tei.py
 uv run python scripts/ingest_pdf.py
   hesiod_theogony_heumann_2021_pdf: 69 passages, 53 pages, 2 blank pages
   pseudo_apollodorus_library_frazer_1921_vol1_pdf: 782 passages, 472 pages, 13 blank pages
+uv run python scripts/ingest_txt.py
+  hesiod_evelyn_white_1914: 119 passages (88 body, 31 footnotes)
 ```
 
 hash خروجی های فعلی:
@@ -186,6 +196,8 @@ hesiod_theogony.json      44afcae7ecc4a8ac248af1608ea046b219eea749fba466bbc3f739
 hesiod_theogony_heumann_2021_pdf.json                    c5921c5bbad22e0317eb9a707e138d89c0011da523577d88be011519c3f7d1f2
 pseudo_apollodorus_library_frazer_1921_vol1_pdf.json      a4de5e36de945fae76c063df28090dc6864a8fa17c4ddf04ae81c48ac3901151
 pdf_ingestion_report.json                                2ebf2c18d126d0d50558dcb82d14f4f882aec4c0959e5f89ac07d04715f92700
+hesiod_evelyn_white_1914.json                            c719adc646593fa2bf8a466da51962f6c760e305652bf81ef9d78111d4743537
+txt_ingestion_report.json                                27b050b05ae8b6ba61bb43fea5bac7e9acdad8e0c759c3032ced8f66e9b06706
 ```
 
 هشت تست ingestion/schema اکنون canonical IDs، provenance اجباری، پوشش review، schema مشترک، سه ingestor، duplicate source ID و duplicate passage ID را پوشش می دهند. نمونه های ابتدا/میانه/انتهای هر خروجی دستی مرور شدند. محدوده تأیید همچنان مهم است: صحت معنایی تمام 602 passage، completeness نسخه ها و range دقیق citationها به طور کامل اثبات نشده است.
@@ -210,6 +222,7 @@ pdf_ingestion_report.json                                2ebf2c18d126d0d50558dcb
 1. **provenance سطح passage هنوز کامل نیست:** schema v1.0 شناسه، نوع، زبان، section و page را دارد، اما رکورد مستقل Document و offsets/ranges هنوز به خروجی پایدار نوشته نمی شوند.
 2. **پوشش محتوایی محدود:** تست ها قرارداد و رفتار نمونه را می سنجند، نه صحت معنایی و completeness همه passageها.
 3. **تشخیص پاورقی heuristic است:** خط افقی در Hesiod و اندازه فونت/ناحیه صفحه در Apollodorus استفاده می شود؛ editionهای PDF دیگر نیاز به fixture و review جدا دارند.
+4. **line rangeهای TXT عین منبع اند:** منبع Gutenberg rangeهای هم پوشان مانند `333-336`/`334-345` و یک gap در خط `992` دارد. parser آن ها را اصلاح حدسی نمی کند؛ completeness edition باید جدا بررسی شود.
 
 ### ریسک های مهم
 
@@ -233,16 +246,16 @@ pdf_ingestion_report.json                                2ebf2c18d126d0d50558dcb
 
 ## 9. نقطه دقیق ادامه کار
 
-**Task 2.1 کامل و در checkpoint `d885841` تأیید شده است. گام بعدی: Task 2.3 - TXT parser.**
+**Task 2.3 کامل و در checkpoint `7012369` تأیید شده است. گام بعدی: Taskهای 2.4 و 2.5 - audit و بستن فاز 2.**
 
 دامنه task بعدی:
 
-1. ساختار TXT منبع Evelyn-White را بررسی و مرز اثر/بخش را تعیین کنیم.
-2. `txt_ingestor.py` را با encoding صریح و canonical source ID بسازیم.
-3. Passageها را با reference پایدار و بدون مخلوط‌کردن چند اثر تولید کنیم.
-4. encoding خراب، متن خالی، Unicode، duplicate ID و اجرای واقعی را تست کنیم.
+1. خروجی هر شش ingestor را در یک audit مشترک برای schema، duplicate، empty text، source ID و count بررسی کنیم.
+2. error matrix هر parser را مرور و موارد باقی مانده مانند XML خراب/متن خالی را تست کنیم.
+3. نمونه های ابتدا/میانه/انتها و footnoteها را برای هر سه قالب ثبت کنیم.
+4. در صورت سبز بودن همه موارد، فاز 2 را بسته و وارد طراحی chunking فاز 3 شویم.
 
-**معیار خروج:** TXT بدون crash و با hash ورودی ثابت ingest شود؛ هر passage به source canonical و مرز اثر/بخش برگردد؛ متن خالی یا ID تکراری وجود نداشته باشد؛ و تست/lint سبز باشند. chunking و embedding هنوز خارج از محدوده اند.
+**معیار خروج:** شش خروجی ingestion با validator مشترک سبز باشند؛ count/hash ثبت شود؛ هیچ ID تکراری یا متن خالی وجود نداشته باشد؛ parser-errorهای مورد انتظار تست شوند؛ و محدودیت های شناخته شده مستند بمانند. chunking و embedding هنوز خارج از محدوده اند.
 
 ## 10. پروتکل به روزرسانی این سند
 
