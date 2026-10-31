@@ -58,6 +58,67 @@ def _text_blocks(page: pymupdf.Page) -> list[tuple]:
     ]
 
 
+def _weighted_font_size(block: dict) -> tuple[float, int]:
+    weighted_size = 0.0
+    character_count = 0
+
+    for line in block.get("lines", []):
+        for span in line.get("spans", []):
+            text = span["text"].strip()
+
+            if not text:
+                continue
+
+            length = len(text)
+            weighted_size += span["size"] * length
+            character_count += length
+
+    if character_count == 0:
+        return 0.0, 0
+
+    return weighted_size / character_count, character_count
+
+
+def _font_based_footnote_boundary(page: pymupdf.Page) -> float | None:
+    page_height = page.rect.height
+    measurements: list[tuple[float, float, int]] = []
+
+    for block in page.get_text("dict", sort=True)["blocks"]:
+        if block.get("type") != 0:
+            continue
+
+        font_size, character_count = _weighted_font_size(block)
+
+        if character_count:
+            measurements.append((block["bbox"][1], font_size, character_count))
+
+    body_measurements = [
+        measurement
+        for measurement in measurements
+        if page_height * 0.08 <= measurement[0] < page_height * 0.50
+        and measurement[2] >= 20
+    ]
+
+    if not body_measurements:
+        return None
+
+    body_characters = sum(character_count for _, _, character_count in body_measurements)
+    body_font_size = sum(
+        font_size * character_count
+        for _, font_size, character_count in body_measurements
+    ) / body_characters
+
+    candidates = [
+        y0
+        for y0, font_size, character_count in measurements
+        if y0 >= page_height * 0.45
+        and character_count >= 10
+        and font_size <= body_font_size * 0.87
+    ]
+
+    return min(candidates) if candidates else None
+
+
 def _footnote_boundary(page: pymupdf.Page) -> float | None:
     """
     Find the horizontal rule separating the body from footnotes.
@@ -82,7 +143,10 @@ def _footnote_boundary(page: pymupdf.Page) -> float | None:
         if is_lower_page and is_thin_rule and is_long_enough:
             candidates.append(rect.y0)
 
-    return min(candidates) if candidates else None
+    if candidates:
+        return min(candidates)
+
+    return _font_based_footnote_boundary(page)
 
 
 def _repeated_headers(
@@ -170,16 +234,16 @@ def extract_pdf_pages(path: Path) -> PDFExtractionResult:
                 if not text:
                     continue
 
-                is_repeated_header = (
+                is_page_header = (
                     y1 <= page_height * 0.09
-                    and text in repeated_headers
+                    and (text in repeated_headers or len(text) <= 80)
                 )
 
-                if is_repeated_header:
+                if is_page_header:
                     continue
 
                 is_page_label = (
-                    y0 >= page_height * 0.91
+                    y0 >= page_height * 0.87
                     and _PAGE_LABEL_RE.fullmatch(text) is not None
                 )
 
@@ -189,7 +253,7 @@ def extract_pdf_pages(path: Path) -> PDFExtractionResult:
 
                 is_footnote = (
                     footnote_boundary is not None
-                    and y0 > footnote_boundary + 1
+                    and y0 >= footnote_boundary
                 )
 
                 if is_footnote:

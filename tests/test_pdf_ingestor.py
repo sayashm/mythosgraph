@@ -38,8 +38,7 @@ def write_pdf_fixture(path: Path) -> None:
         first_page = document.new_page(width=432, height=648)
         first_page.insert_text((197, 42), "Theogony", fontsize=10)
         first_page.insert_text((54, 100), "First body passage: café.", fontsize=10)
-        first_page.draw_line((54, 554), (162, 554), width=0.5)
-        first_page.insert_text((54, 575), "1 A synthetic footnote.", fontsize=9)
+        first_page.insert_text((54, 575), "1 A synthetic footnote.", fontsize=7)
         first_page.insert_text((210, 615), "1", fontsize=9)
 
         document.new_page(width=432, height=648)
