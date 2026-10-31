@@ -23,3 +23,23 @@ def clean_text(element: ET.Element) -> str:
     """Extract and normalize whitespace."""
 
     return " ".join(extract_text(element).split())
+
+
+def extract_note_texts(element: ET.Element) -> list[str]:
+    """Extract non-empty TEI note text in document order."""
+    notes: list[str] = []
+
+    for descendant in element.iter():
+        tag = descendant.tag.split("}")[-1]
+
+        if tag != "note":
+            continue
+
+        text = " ".join("".join(descendant.itertext()).split())
+
+        if not text:
+            raise ValueError("TEI note contains no text")
+
+        notes.append(text)
+
+    return notes

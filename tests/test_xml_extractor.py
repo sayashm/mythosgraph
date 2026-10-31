@@ -1,7 +1,9 @@
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from mythosgraph.processing.xml_extractor import clean_text
+import pytest
+
+from mythosgraph.processing.xml_extractor import clean_text, extract_note_texts
 
 
 def test_clean_text_removes_editorial_notes():
@@ -31,3 +33,27 @@ def test_clean_text_with_theogony_fixture():
     assert "quick-glancing Aphrodite" in result
     assert "the crown of gold" in result
     assert "coquettishness" not in result
+
+
+def test_extract_note_texts_preserves_order_and_unicode():
+    xml = ET.fromstring(
+        """
+        <l>
+          Body
+          <note>First café note.</note>
+          <seg>More <note>Second Μνημοσύνη note.</note></seg>
+        </l>
+        """
+    )
+
+    assert extract_note_texts(xml) == [
+        "First café note.",
+        "Second Μνημοσύνη note.",
+    ]
+
+
+def test_extract_note_texts_rejects_empty_note():
+    xml = ET.fromstring("<l>Body<note>   </note></l>")
+
+    with pytest.raises(ValueError, match="TEI note contains no text"):
+        extract_note_texts(xml)

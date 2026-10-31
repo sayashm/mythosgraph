@@ -76,13 +76,17 @@ def test_ingest_library_uses_canonical_source_id(tmp_path: Path):
 
     passages = ingest_library(xml_path, source)
 
-    assert len(passages) == 1
-    passage = passages[0]
+    assert len(passages) == 2
+    passage, note = passages
     assert_common_passage_fields(passage, source.source_id)
     assert passage["passage_id"] == f"{source.source_id}:1.2.3"
     assert passage["reference"] == "Library 1.2.3"
     assert passage["section"] == "1.2.3"
     assert passage["text"] == "Zeus ruled."
+    assert note["passage_id"] == f"{source.source_id}:1.2.3:note:1"
+    assert note["reference"] == "Library 1.2.3 note 1"
+    assert note["section"] == "footnotes"
+    assert note["text"] == "Editorial note"
 
 
 def test_ingest_epitome_uses_canonical_source_id(tmp_path: Path):
@@ -91,19 +95,27 @@ def test_ingest_epitome_uses_canonical_source_id(tmp_path: Path):
         tmp_path,
         """
         <div subtype="chapter" n="4">
-          <div subtype="section" n="5">Ariadne helped Theseus.</div>
+          <div subtype="section" n="5">
+            Ariadne <note>First note</note>helped
+            <note>Second note</note>Theseus.
+          </div>
         </div>
         """,
     )
 
     passages = ingest_epitome(xml_path, source)
 
-    assert len(passages) == 1
-    passage = passages[0]
+    assert len(passages) == 3
+    passage, first_note, second_note = passages
     assert_common_passage_fields(passage, source.source_id)
     assert passage["passage_id"] == f"{source.source_id}:4.5"
     assert passage["reference"] == "Epitome 4.5"
     assert passage["section"] == "4.5"
+    assert passage["text"] == "Ariadne helped Theseus."
+    assert first_note["passage_id"] == f"{source.source_id}:4.5:note:1"
+    assert first_note["text"] == "First note"
+    assert second_note["passage_id"] == f"{source.source_id}:4.5:note:2"
+    assert second_note["text"] == "Second note"
 
 
 def test_ingest_theogony_preserves_string_marker(tmp_path: Path):
@@ -136,7 +148,7 @@ def test_ingest_theogony_rejects_missing_file(tmp_path: Path):
         ingest_theogony(tmp_path / "missing.xml", source)
 
 
-def test_ingest_theogony_skips_empty_text_and_preserves_unicode(tmp_path: Path):
+def test_ingest_theogony_stores_note_only_line_and_preserves_unicode(tmp_path: Path):
     source = make_source("hesiod_theogony_perseus_xml")
     xml_path = write_xml(
         tmp_path,
@@ -148,9 +160,13 @@ def test_ingest_theogony_skips_empty_text_and_preserves_unicode(tmp_path: Path):
 
     passages = ingest_theogony(xml_path, source)
 
-    assert len(passages) == 1
-    assert passages[0]["passage_id"].endswith(":2")
-    assert passages[0]["text"] == "Mnemosyne — Μνημοσύνη"
+    assert len(passages) == 2
+    note, body = passages
+    assert note["passage_id"].endswith(":1:note:1")
+    assert note["section"] == "footnotes"
+    assert note["text"] == "Editorial note only"
+    assert body["passage_id"].endswith(":2")
+    assert body["text"] == "Mnemosyne — Μνημοσύνη"
 
 
 def test_ingest_theogony_rejects_duplicate_markers(tmp_path: Path):

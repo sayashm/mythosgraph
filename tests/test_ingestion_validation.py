@@ -220,11 +220,12 @@ def test_audit_real_ingestion_outputs():
 
     assert report["source_count"] == 6
     assert report["document_count"] == 6
-    assert report["passage_count"] == 1572
+    assert report["passage_count"] == 2665
+    assert report["footnote_passages"] == 1466
     assert report["empty_text_passages"] == 0
     assert report["duplicate_passage_ids"] == 0
     assert report["format_totals"] == {
         "pdf": {"sources": 2, "passages": 851},
         "txt": {"sources": 1, "passages": 119},
-        "xml": {"sources": 3, "passages": 602},
+        "xml": {"sources": 3, "passages": 1695},
     }
