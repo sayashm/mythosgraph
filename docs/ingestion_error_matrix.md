@@ -12,7 +12,7 @@
 | فایل خراب / encoding خراب | `test_ingest_theogony_rejects_malformed_xml` | `test_ingest_pdf_rejects_corrupt_file` | `test_ingest_theogony_txt_rejects_invalid_utf8` | malformed JSON با `test_load_passage_output_rejects_malformed_json` |
 | extension نامعتبر | parser بر مبنای محتوای XML است؛ N/A | `test_ingest_pdf_rejects_wrong_extension` | `test_ingest_theogony_txt_rejects_wrong_extension` | N/A |
 | source type اشتباه | `test_ingest_theogony_rejects_non_xml_source` | `test_ingest_pdf_rejects_non_pdf_source` | `test_ingest_theogony_txt_rejects_non_txt_source` | metadata ناسازگار با Document رد می شود |
-| متن خالی | note-only line حذف می شود و Unicode line حفظ می شود | blank page گزارش می شود و Passage خالی ساخته نمی شود | empty line range با خطا رد می شود | empty output و empty Passage رد می شوند |
+| متن خالی | body خالی Passage نمی سازد؛ note-only line به note Passage تبدیل می شود و empty note رد می شود | blank page گزارش می شود و Passage خالی ساخته نمی شود | empty line range با خطا رد می شود | empty output و empty Passage رد می شوند |
 | Unicode | Greek/Unicode در تست XML حفظ می شود | `café` در fixture PDF حفظ می شود | `café` و `naïve` حفظ می شوند | JSON با UTF-8 خوانده می شود |
 | شناسه تکراری | duplicate marker با validator رد می شود | page locator از شماره فیزیکی ساخته می شود؛ duplicate سراسری در audit رد می شود | duplicate line range رد می شود | duplicate درون و بین خروجی ها رد می شود |
 | ساختار مفقود | ساختار نامرتبط Passage تولید نمی کند | page-based؛ N/A | heading، next-work boundary و endnote مفقود رد می شوند | mapping باید تمام Sourceهای manifest را پوشش دهد |
@@ -23,8 +23,9 @@
 
 - `ruff format --check .`: همه فایل ها format شده اند.
 - `ruff check .`: بدون خطا.
-- `pytest -q`: 47 تست موفق؛ 7 هشدار deprecation از PyMuPDF/SWIG.
-- `scripts/validate_ingestion.py`: 6 Source، 6 Document و 1572 Passage؛ صفر متن خالی و صفر ID تکراری.
+- `pytest -q`: 49 تست موفق؛ 7 هشدار deprecation از PyMuPDF/SWIG.
+- `scripts/validate_ingestion.py`: 6 Source، 6 Document و 2665 Passage؛ صفر متن خالی و صفر ID تکراری.
+- پوشش قالب: XML برابر 1695 Passage شامل 602 body و 1093 note؛ PDF برابر 851 و TXT برابر 119 Passage.
 
 ## 3. sample review واقعی
 
@@ -33,8 +34,8 @@
 ### نتیجه های سبز
 
 - TXT Evelyn-White: اولین، میانی، آخرین line range و note 1601 با مرز درست Theogony.
-- Perseus Theogony XML: lineهای ابتدا، میانه و پایان با reference پایدار.
-- Library و Epitome XML: sectionهای ابتدا، میانه و پایان با canonical ID.
+- Perseus Theogony XML: lineهای ابتدا، میانه و پایان و اولین footnote با reference پایدار.
+- Library و Epitome XML: sectionهای ابتدا، میانه و پایان و اولین footnote با canonical ID.
 - Heumann PDF: نمونه میانی متن اصلی و footnote separation قابل خواندن است.
 
 ### محدودیت های مشاهده شده
@@ -42,16 +43,11 @@
 - PDF آپولودور شامل جلد و صفحات انتهایی با OCR کم کیفیت است؛ صفحات یونانی نیز در خروجی page-level حضور دارند. این PDF نباید بدون quality filtering منبع اصلی semantic retrieval باشد.
 - PDF هزیود علاوه بر شعر، title/copyright، introduction، glossary و study questions را نیز شامل می شود. section classification هنوز وجود ندارد.
 - اولین footnote در بعضی PDFها می تواند license text یا OCR حاشیه ای باشد، نه scholarly note.
-- parserهای TEI فعلی elementهای `<note>` را از متن اصلی حذف می کنند، اما آن ها را به Passage جدا تبدیل نمی کنند. این مورد با خواسته Task 2.2 برای noteهای جدا منطبق نیست.
+- متن و parent locator یادداشت های TEI ذخیره می شوند، اما attributeهایی مانند `resp`، `place` و `anchored` در schema فعلی Passage فیلد مستقل ندارند.
 - line rangeهای Gutenberg عین منبع حفظ می شوند و overlap/gapهای ثبت شده در `PROJECT_STATUS.md` اصلاح حدسی نمی شوند.
 
 ## 4. تصمیم gate فاز 2
 
-Task 2.5 از نظر error matrix، اجرای خودکار و sample review کامل است. با این حال فاز 2 هنوز بسته نیست، چون ذخیره جداگانه noteهای TEI یک شکاف صریح Task 2.2 است.
+Taskهای 2.0 تا 2.5 کامل اند. noteهای TEI به Passageهای `section="footnotes"` با locator `<parent>:note:<N>` تبدیل شده اند؛ اجرای دوباره hashهای یکسان تولید کرده و audit و sample review سبز هستند. بنابراین gate فاز 2 در 2026-10-31 بسته است.
 
-پیش از فاز 3 باید یکی از این دو تصمیم ثبت و اجرا شود:
-
-1. noteهای TEI به Passageهای `section="footnotes"` تبدیل شوند؛ یا
-2. با تصمیم معماری مستند، noteهای editorial عمداً خارج از corpus نگه داشته شوند و معیار Task 2.2 اصلاح شود.
-
-پاکسازی front/back matter و تشخیص زبان/کیفیت صفحات PDF در دامنه فاز 3 قرار می گیرد، مگر اینکه پیش از آن به‌عنوان gate داده انتخاب شود.
+گام بعد Task 3.1 است: پاکسازی front/back matter و طبقه بندی زبان/کیفیت صفحات PDF، با حفظ citation و گزارش صریح موارد فیلترشده.

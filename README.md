@@ -90,9 +90,9 @@ Evaluation will focus on answer correctness, retrieval quality, citation accurac
 
 🚧 Project Status
 
-Current Phase: 0 — Project Setup
+Current Phase: Phase 2 complete — starting Phase 3 text processing
 
-The project is in its initial development stage. The architecture and technology stack are preliminary and may evolve based on implementation and evaluation results.
+The six canonical local sources now pass the shared ingestion audit. The next task is citation-safe cleanup and content classification before chunking.
 
 📄 License
 
