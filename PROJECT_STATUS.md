@@ -4,13 +4,13 @@
 
 **مخزن واقعی بررسی شده:** `/Users/sajjad/MyProjects/mythosgraph`
 
-**شاخه:** `main`
+**شاخه:** `task/3.2-chunking` (شاخه جدا از `main`؛ هنوز merge نشده)
 
-**Implementation checkpoint:** `542a781` - `feat: preserve TEI notes as passages`
+**Implementation checkpoint:** `572978d` - `feat: add citation-safe PDF cleaning (Task 3.1)` روی `main`؛ Task 3.2 روی شاخه `task/3.2-chunking`
 
 **Remote baseline:** `423baf0` - `origin/main` هنگام ممیزی
 
-**Active task:** Task 3.1 complete in the working tree; next task after review is Phase 3.2 chunking comparison
+**Active task:** Task 3.2 complete on branch `task/3.2-chunking` (by Claude Code); next after review/merge: Task 3.3
 
 **قاعده این سند:** فقط شواهدی که از فایل های محلی، Git یا اجرای مستقیم فرمان ها به دست آمده اند «تأییدشده» محسوب می شوند.
 
@@ -29,7 +29,9 @@ Task 2.0 تکمیل، محلی تأیید و در checkpoint `6d104f6` ثبت ش
 
 تمام Taskهای 2.0 تا 2.5 تکمیل شده اند. validator مشترک hash هر فایل خام، Source manifest، Document مشتق شده و تمام Passageهای شش خروجی را در یک زنجیره بررسی می کند. audit واقعی 6 Source، 6 Document و 2665 Passage را بدون متن خالی یا ID تکراری تأیید کرده است. error matrix با 49 تست و sample review deterministic برای هر شش خروجی ثبت شده است. عنصرهای `<note>` در سه منبع TEI از body جدا و به Passageهای `section="footnotes"` با locator پایدار تبدیل می شوند. فایل های خام و پردازش شده طبق `.gitignore` در Git نگهداری نمی شوند. معیار خروج فاز 2 برآورده شده و فاز در 2026-10-31 بسته است.
 
-Task 3.1 در working tree پیاده و تأیید شده است. خروجی کامل ingestion دست نخورده می ماند و دو خروجی پاک شده جدا برای PDFها ساخته می شود. از 851 passage PDF، تعداد 374 passage شامل 229 متن اصلی انگلیسی و 145 پاورقی نگه داشته شده اند. تمام 525 تصمیم صفحه و 477 passage حذف شده با دلیل، نمونه قبل/بعد و hash خروجی در `pdf_cleaning_report.json` ثبت می شوند. 55 تست سبز است؛ chunking هنوز شروع نشده است.
+Task 3.1 در working tree پیاده و تأیید شده است. خروجی کامل ingestion دست نخورده می ماند و دو خروجی پاک شده جدا برای PDFها ساخته می شود. از 851 passage PDF، تعداد 374 passage شامل 229 متن اصلی انگلیسی و 145 پاورقی نگه داشته شده اند. تمام 525 تصمیم صفحه و 477 passage حذف شده با دلیل، نمونه قبل/بعد و hash خروجی در `pdf_cleaning_report.json` ثبت می شوند. این تغییرات توسط Claude Code دوباره اجرا و با hashهای یکسان تأیید و در commit `572978d` روی `main` ثبت شدند.
+
+Task 3.2 روی شاخه `task/3.2-chunking` پیاده و تأیید شده است. سه روش fixed-size، recursive و section-aware با بودجه یکسان 160 کلمه روی 2188 passage ورودی (چهار خروجی canonical غیر PDF و دو خروجی cleaned PDF) اجرا شدند. هر chunk با `spans` شامل passage ID و offset کاراکتری به passage اصلی برمی گردد و validator رفت و برگشت متن، پوشش کامل و بودجه را برای هر سه روش کنترل می کند. روش منتخب section-aware است: صفر chunk ترکیبی note/body (در برابر 954 و 449)، صفر chunk عبورکننده از مرز ساختاری و کمترین نرخ sentence cut (0.212). 65 تست سبز است؛ embedding هنوز شروع نشده است.
 
 ## 3. وضعیت Git و مرز وضعیت تأییدشده
 
@@ -52,7 +54,8 @@ Task 3.1 در working tree پیاده و تأیید شده است. خروجی ک
 - TXT ingestor هدفمند Theogony با line range/endnote، runner محلی و تست های UTF-8، duplicate، boundary و parser errors.
 - validator مشترک Source/Document/Passage، audit runner شش خروجی و گزارش deterministic.
 - error matrix سه parser، sample-review generator و گزارش محدودیت های واقعی خروجی.
-- پاکسازی citation-safe PDF، سیاست صفحه های source-specific، runner و تست های Task 3.1.
+- پاکسازی citation-safe PDF، سیاست صفحه های source-specific، runner و تست های Task 3.1 (commit `572978d`).
+- Task 3.2 روی شاخه `task/3.2-chunking`: ماژول chunking، معیارهای کیفیت، runner، 10 تست و سند مقایسه.
 
 ### وضعیت پس از checkpoint
 
@@ -65,7 +68,8 @@ checkpoint اصلی با این مرز ساخته شد:
 - **Validation checkpoint:** `7e702c5` شامل validator سخت گیرانه، audit شش منبع و تست های metadata/hash/empty output است.
 - **Error-matrix checkpoint:** `d5d372a` شامل malformed/missing/empty/Unicode/duplicate tests و sample review است.
 - **TEI-note checkpoint:** `542a781` شامل استخراج noteهای TEI، Passageهای جدا، تست linkage/Unicode/empty note و countهای واقعی جدید است.
-- **Task 3.1 working tree:** پاکسازی PDF و مستندات آن کامل و تست شده اند، اما طبق guardrail مخزن هنوز commit نشده اند.
+- **Task 3.1 checkpoint:** `572978d` روی `main` شامل پاکسازی PDF، سیاست، runner و تست ها؛ `.gitignore` نیز `claude_report.md` و `codex_report.md` را ignore می کند.
+- **Task 3.2 branch:** `task/3.2-chunking` شامل chunking سه روشی و سند مقایسه؛ پس از review کاربر باید به `main` merge شود.
 - **Ignored:** فایل `.env`، همه فایل های `data/raw/`، همه خروجی های `data/processed/`، cacheها و `.DS_Store`.
 - **Remote:** شاخه محلی پس از checkpoint از `origin/main` جلوتر است؛ push و CI راه دور انجام نشده اند.
 
@@ -85,18 +89,20 @@ mythosgraph/
 │   ├── sources.json                  # manifest شش منبع؛ tracked
 │   ├── raw/{pdf,txt,xml}/             # فایل های منبع؛ ignored
 │   ├── processed/                    # ingestion، cleaned PDF و گزارش ها؛ ignored
-│   └── chunks/                       # فقط placeholder
+│   └── chunks/                       # خروجی سه روش و گزارش مقایسه؛ ignored
 ├── docs/
 │   ├── ingestion_error_matrix.md      # پوشش خطاها، sample review و gate فاز 2؛ tracked
 │   ├── mvp_scope.md                  # دامنه MVP؛ tracked
-│   ├── pdf_cleaning_policy.md        # سیاست و نتایج Task 3.1؛ uncommitted
+│   ├── pdf_cleaning_policy.md        # سیاست و نتایج Task 3.1؛ tracked
+│   ├── chunking_comparison.md        # روش، نتایج و تصمیم Task 3.2
 │   ├── source_review.md              # provenance و بررسی مقدماتی مجوز؛ tracked
 │   └── source_quality_report.md       # کنترل فنی مقدماتی منابع؛ tracked
 ├── scripts/
 │   ├── ingest_library.py             # اجرای تک منبع Library؛ tracked
 │   ├── ingest_tei.py                 # اجرای سه منبع TEI؛ tracked
 │   ├── ingest_pdf.py                 # اجرای دو منبع PDF و گزارش quality؛ tracked
-│   ├── clean_pdf.py                  # نمای پاک شده PDF و گزارش تصمیم ها؛ uncommitted
+│   ├── clean_pdf.py                  # نمای پاک شده PDF و گزارش تصمیم ها؛ tracked
+│   ├── chunk_corpus.py               # اجرای سه روش chunking و گزارش مقایسه
 │   ├── ingest_txt.py                 # اجرای Theogony از مجموعه TXT و گزارش؛ tracked
 │   ├── review_ingestion_samples.py   # نمونه های deterministic هر خروجی؛ tracked
 │   ├── validate_ingestion.py         # audit مشترک Source/Document/Passage؛ tracked
@@ -106,7 +112,9 @@ mythosgraph/
 │   ├── ingestion/schema.py           # Source/Document/Passage schema v1.0؛ tracked
 │   ├── ingestion/tei_ingestor.py     # Library/Epitome/Theogony؛ tracked
 │   ├── ingestion/pdf_ingestor.py     # extraction صفحه، footnote و canonical Passage؛ tracked
-│   ├── processing/pdf_cleaner.py      # طبقه بندی صفحه و پاکسازی؛ uncommitted
+│   ├── processing/pdf_cleaner.py      # طبقه بندی صفحه و پاکسازی؛ tracked
+│   ├── processing/chunking.py         # سه روش chunking، spans و validator
+│   ├── processing/chunk_quality.py    # length/duplicate/sentence-cut/mixed metrics
 │   ├── ingestion/review.py           # انتخاب first/middle/last/footnote sample؛ tracked
 │   ├── ingestion/txt_ingestor.py     # Theogony line range/endnote ingestion؛ tracked
 │   ├── ingestion/validation.py       # audit شش خروجی canonical؛ tracked
@@ -117,7 +125,8 @@ mythosgraph/
     ├── test_basic.py
     ├── test_ingestion_schema.py
     ├── test_pdf_ingestor.py
-    ├── test_pdf_cleaner.py           # uncommitted
+    ├── test_pdf_cleaner.py
+    ├── test_chunking.py
     ├── test_txt_ingestor.py
     ├── test_ingestion_validation.py
     ├── test_ingestion_review.py
@@ -151,12 +160,18 @@ Source hash -> Document metadata -> Passage/output audit report
         |
         v
 دو خروجی cleaned PDF + گزارش تمام retain/exclude decisionها
+        |
+        v
+4 خروجی canonical + 2 cleaned PDF -> fixed / recursive / section_aware
+        |
+        v
+data/chunks/<strategy>/<source_id>.json + chunking_comparison_report.json
 ```
 
 ### اجزایی که فقط طراحی شده اند و هنوز وجود ندارند
 
 - ذخیره مستقل رکوردهای `Document`؛ offsets/ranges دقیق citation و metadata کامل editorial noteها.
-- chunking و metadata قابل ردیابی؛ Task 3.2 گام بعدی است.
+- خروجی نهایی chunk با schema تثبیت شده (فعلا `0.1` آزمایشی) و ادامه chunk بدنه PDF روی صفحه بعدی؛ Task 3.3.
 - embedding و Qdrant.
 - استخراج موجودیت/ادعا با LLM.
 - entity resolution و validation.
@@ -200,15 +215,19 @@ Source hash -> Document metadata -> Passage/output audit report
 | طبقه بندی PDF | 525 صفحه در کلاس های primary/front/back/glossary/summary/study/source-text/scan/blank قرار گرفتند؛ unclassified برابر صفر | تأییدشده - تست، گزارش و بازبینی تصویری |
 | خروجی cleaned PDF | 851 -> 374 passage؛ 229 body و 145 footnote؛ هر 477 حذف دارای دلیل است | تأییدشده - `pdf_cleaning_report.json` |
 | citation preservation | `passage_id`، `source_id`، `document_id`، `reference` و `page` رکوردهای retained حفظ می شوند | تأییدشده - کد و تست |
+| مقایسه chunking | سه روش روی 2188 passage و 253859 کلمه با `max_words=160`؛ fixed: 1984 chunk، recursive: 1924، section-aware: 2176 | تأییدشده - `chunking_comparison_report.json` |
+| citation chunk | `chunk.text` دقیقا برابر join بازه های `spans` است؛ همه کلمات همه passageها پوشش داده می شوند | تأییدشده - validator، تست و اجرای 2026-10-31 |
+| روش منتخب | section-aware: 0 mixed note/body، 0 cross-group، cut rate 0.212، redundancy 1.0 | تأییدشده - گزارش، نمونه های دستی و `docs/chunking_comparison.md` |
+| بازتولیدپذیری chunking | دو اجرای پیاپی خروجی و گزارش byte-identical دادند | تأییدشده - اجرای 2026-10-31 |
 
 ## 6. نتایج اجرای اعتبارسنجی
 
 فرمان های زیر در 2026-10-31 روی مخزن واقعی اجرا شدند:
 
 ```text
-uv run ruff format --check .  -> 33 files already formatted
+uv run ruff format --check .  -> 37 files already formatted
 uv run ruff check .           -> All checks passed
-uv run pytest -q              -> 55 passed, 7 PyMuPDF/SWIG deprecation warnings
+uv run pytest -q              -> 65 passed, 7 PyMuPDF/SWIG deprecation warnings
 uv run python scripts/validate_sources.py
   -> 6 source records and local files validated
 uv run python scripts/ingest_tei.py
@@ -227,6 +246,10 @@ uv run python scripts/validate_ingestion.py
   -> 6 sources, 6 documents, 2665 passages validated
 uv run python scripts/review_ingestion_samples.py
   -> first/middle/last و first footnote برای 6 خروجی
+uv run python scripts/chunk_corpus.py
+  fixed_size: 1984 chunks, cut rate 0.975, mixed note/body 954, cross-group 1063
+  recursive: 1924 chunks, cut rate 0.23, mixed note/body 449, cross-group 488
+  section_aware: 2176 chunks, cut rate 0.212, mixed note/body 0, cross-group 0
 ```
 
 hash خروجی های فعلی:
@@ -246,7 +269,12 @@ cleaned/hesiod_theogony_heumann_2021_pdf.json             19a2a5c9489ce59f2b6490
 cleaned/pseudo_apollodorus_library_frazer_1921_vol1_pdf.json
                                                           adcf1215bbb0ed05c7cad0187721647e28cfd7805f4f3d5bbc5ce8a0d4a725fa
 pdf_cleaning_report.json                                 ef0beea0acc6e385e44a36d3d2bb16f5289c0cc9217c2bae54c51c1d714ac4e7
+../chunks/chunking_comparison_report.json                e3855b1135819e67524befdcc4f8edf36cd10f234eefe4076d7991e135e4d57c
+../chunks/section_aware/pseudo_apollodorus_library_frazer_1921_xml.json
+                                                          a72e7a9f432af7db89dfe9de807d64cc9470c525de6ae1591f28879422100ba2
 ```
+
+hash همه 18 فایل chunk در `chunking_comparison_report.json` ثبت شده است.
 
 پنجاه وپنج تست اکنون canonical ID، provenance، schema مشترک، malformed/missing input، encoding، Unicode، empty text، duplicate، output shape، hash mismatch، note linkage و سیاست های پاکسازی PDF را پوشش می دهند. نمونه های مرزی PDF بصری بازبینی و قبل/بعدهای متن در گزارش deterministic ثبت شدند. محدوده تأیید همچنان مهم است: صحت معنایی همه passageها، completeness نسخه ها و اصلاح معنایی OCR به طور کامل اثبات نشده است.
 
@@ -272,7 +300,9 @@ pdf_cleaning_report.json                                 ef0beea0acc6e385e44a36d
 3. **تشخیص پاورقی heuristic است:** خط افقی در Hesiod و اندازه فونت/ناحیه صفحه در Apollodorus استفاده می شود؛ editionهای PDF دیگر نیاز به fixture و review جدا دارند.
 4. **line rangeهای TXT عین منبع اند:** منبع Gutenberg rangeهای هم پوشان مانند `333-336`/`334-345` و یک gap در خط `992` دارد. parser آن ها را اصلاح حدسی نمی کند؛ completeness edition باید جدا بررسی شود.
 5. **metadata یادداشت های TEI محدود است:** متن و پیوند parent ذخیره می شوند، اما attributeهایی مانند `resp`، `place` و `anchored` در schema فعلی Passage فیلد مستقل ندارند.
-6. **OCR نسخه Frazer همچنان خطا دارد:** Task 3.1 صفحات یونانی و front/back matter را از نمای cleaned کنار می گذارد، اما غلط های OCR متن انگلیسی را حدس نمی زند و اصلاح معنایی نمی کند.
+6. **chunkهای بدنه PDF از مرز صفحه عبور نمی کنند:** جمله ای که در صفحه بعد ادامه دارد بریده می ماند (Heumann: cut rate 0.753 در برابر 0.444 در recursive). کاندیدای اصلی بهبود در Task 3.3 است.
+7. **تشخیص جمله regex است:** فهرست abbreviationها محدود است؛ خطای آن روی هر سه روش یکسان اثر می گذارد.
+8. **OCR نسخه Frazer همچنان خطا دارد:** Task 3.1 صفحات یونانی و front/back matter را از نمای cleaned کنار می گذارد، اما غلط های OCR متن انگلیسی را حدس نمی زند و اصلاح معنایی نمی کند.
 
 ### ریسک های مهم
 
@@ -295,16 +325,16 @@ pdf_cleaning_report.json                                 ef0beea0acc6e385e44a36d
 
 ## 9. نقطه دقیق ادامه کار
 
-**Task 3.1 در working tree کامل و با تست، audit، hash تکرارشونده و بازبینی تصویری تأیید شده است. گام بعدی پس از review/commit این تغییرات: Task 3.2، مقایسه روش های chunking.**
+**Task 3.2 روی شاخه `task/3.2-chunking` کامل و با تست، validator رفت و برگشت، گزارش deterministic و بازبینی دستی نمونه ها تأیید شده است. گام بعدی پس از review و merge کاربر: Task 3.3، تثبیت خروجی chunk روش section-aware.**
 
 دامنه task بعدی:
 
-1. fixed-size، recursive و section-aware chunking را روی corpus پاکسازی شده با تنظیمات ثابت پیاده کنیم.
-2. برای هر chunk شناسه پایدار و parent passage ID، source، page، section، language و offset ثبت کنیم.
-3. length distribution، duplicate، sentence cut و mixed-section را برای هر روش گزارش کنیم.
-4. روش منتخب را فقط بر اساس مقایسه قابل بازتولید و نمونه های دستی انتخاب کنیم.
+1. schema chunk را از `0.1` آزمایشی به نسخه پایدار با سند و migration note تبدیل کنیم.
+2. فقط خروجی section-aware را به عنوان corpus رسمی chunk بنویسیم و validator آن را در audit مشترک قرار دهیم.
+3. اجازه ادامه chunk بدنه PDF روی صفحه retained بعدی (با دو span) را بسنجیم و فقط در صورت بهبود sentence cut بدون از دست رفتن citation بپذیریم.
+4. درباره noteهای بسیار کوتاه (کمتر از 20 کلمه) تصمیم ثبت کنیم: embed جدا، فیلتر یا نگهداری.
 
-**معیار خروج:** هر chunk به passage اصلی و citation برگردد؛ سه روش روی ورودی یکسان مقایسه شوند؛ count/hash/quality report و نمونه های دستی ثبت و تست ها سبز باشند. embedding هنوز خارج از محدوده است.
+**معیار خروج:** خروجی رسمی chunk با schema پایدار، audit سبز، صفر mixed note/body، پوشش کامل passageها و تست ها سبز. embedding هنوز خارج از محدوده است.
 
 ## 10. پروتکل به روزرسانی این سند
 

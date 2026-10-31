@@ -211,7 +211,7 @@ Entityهای آغازین می توانند `Deity`، `Hero`، `MythologicalBein
 
 **معیار خروج:** هر chunk به passage اصلی برگردد و روش انتخابی با نمونه های قبل/بعد و مقایسه ثبت شود.
 
-**وضعیت فعلی:** Task 3.1 در working tree تکمیل و محلی تأیید شده است. خروجی ingestion کامل حفظ می شود و یک نمای پاک شده جدا برای دو PDF ساخته می شود: 851 passage ورودی به 374 passage شامل 229 body و 145 footnote کاهش یافته است. تمام 525 تصمیم صفحه و 477 passage حذف شده با دلیل در گزارش deterministic ثبت می شوند و reference/page/passage ID رکوردهای نگه داشته شده تغییر نمی کند. Task 3.2، مقایسه روش های chunking، گام بعدی است؛ `data/chunks/` هنوز فقط placeholder است.
+**وضعیت فعلی:** Task 3.1 در working tree تکمیل و محلی تأیید شده است. خروجی ingestion کامل حفظ می شود و یک نمای پاک شده جدا برای دو PDF ساخته می شود: 851 passage ورودی به 374 passage شامل 229 body و 145 footnote کاهش یافته است. تمام 525 تصمیم صفحه و 477 passage حذف شده با دلیل در گزارش deterministic ثبت می شوند و reference/page/passage ID رکوردهای نگه داشته شده تغییر نمی کند. Task 3.1 در commit `572978d` ثبت شد. Task 3.2 روی شاخه `task/3.2-chunking` تکمیل شد: سه روش با بودجه 160 کلمه روی 2188 passage مقایسه و section-aware انتخاب شد (صفر mixed note/body و cross-group، cut rate 0.212). کارهای 3.3 و 3.4 بخش عمده شان در 3.2 پیاده شده اند (spans/offset و گزارش کیفیت)؛ 3.3 خروجی رسمی را تثبیت می کند. جزئیات در `docs/chunking_comparison.md`.
 
 ### فاز 4 - Vector RAG
 
@@ -328,8 +328,8 @@ Entityهای آغازین می توانند `Deity`، `Hero`، `MythologicalBein
 
 فازهای 1 و 2 برای توسعه محلی تکمیل شده اند. ترتیب بعدی:
 
-1. ثبت و review تغییرات Task 3.1 که اکنون در working tree کامل اند.
-2. Task 3.2: مقایسه روش های chunking روی متن پاکسازی شده.
+1. review و merge شاخه `task/3.2-chunking` (Task 3.2) به `main`.
+2. Task 3.3: تثبیت خروجی chunk روش section-aware.
 
 نقطه دقیق اجرا و معیار پذیرش همیشه در `PROJECT_STATUS.md` نگهداری می شود.
 

@@ -90,9 +90,9 @@ Evaluation will focus on answer correctness, retrieval quality, citation accurac
 
 🚧 Project Status
 
-Current Phase: Task 3.1 complete — next: chunking comparison
+Current Phase: Task 3.2 complete — next: finalize section-aware chunk output (Task 3.3)
 
-The six canonical local sources pass the shared ingestion audit. The two PDFs also have a separate citation-preserving cleaned view with every exclusion recorded; the next task compares chunking strategies.
+The six canonical local sources pass the shared ingestion audit. The two PDFs also have a separate citation-preserving cleaned view with every exclusion recorded; three chunking strategies were compared on that corpus and section-aware chunking was selected (see `docs/chunking_comparison.md`).
 
 📄 License
 
