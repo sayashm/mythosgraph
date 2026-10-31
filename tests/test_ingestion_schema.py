@@ -1,0 +1,147 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from mythosgraph.ingestion.schema import (
+    SCHEMA_VERSION,
+    Source,
+    load_source_manifest,
+    validate_passage_records,
+)
+from mythosgraph.ingestion.tei_ingestor import (
+    ingest_epitome,
+    ingest_library,
+    ingest_theogony,
+)
+
+TEI_NAMESPACE = "http://www.tei-c.org/ns/1.0"
+
+
+def make_source(source_id: str) -> Source:
+    return Source(
+        source_id=source_id,
+        file_path=f"data/raw/xml/{source_id}.xml",
+        source_type="xml",
+        language="en",
+        sha256="0" * 64,
+    )
+
+
+def write_xml(tmp_path: Path, body: str) -> Path:
+    xml_path = tmp_path / "source.xml"
+    xml_path.write_text(
+        f'<TEI xmlns="{TEI_NAMESPACE}"><text><body>{body}</body></text></TEI>',
+        encoding="utf-8",
+    )
+    return xml_path
+
+
+def assert_common_passage_fields(passage: dict, source_id: str) -> None:
+    assert passage["schema_version"] == SCHEMA_VERSION
+    assert passage["passage_id"].startswith(f"{source_id}:")
+    assert passage["document_id"] == f"document:{source_id}"
+    assert passage["source_id"] == source_id
+    assert passage["source_type"] == "xml"
+    assert passage["language"] == "en"
+    assert passage["page"] is None
+
+
+def test_ingest_library_uses_canonical_source_id(tmp_path: Path):
+    source = make_source("pseudo_apollodorus_library_frazer_1921_xml")
+    xml_path = write_xml(
+        tmp_path,
+        """
+        <div subtype="book" n="1">
+          <div subtype="chapter" n="2">
+            <div subtype="section" n="3">
+              Zeus <note>Editorial note</note>ruled.
+            </div>
+          </div>
+        </div>
+        """,
+    )
+
+    passages = ingest_library(xml_path, source)
+
+    assert len(passages) == 1
+    passage = passages[0]
+    assert_common_passage_fields(passage, source.source_id)
+    assert passage["passage_id"] == f"{source.source_id}:1.2.3"
+    assert passage["reference"] == "Library 1.2.3"
+    assert passage["section"] == "1.2.3"
+    assert passage["text"] == "Zeus ruled."
+
+
+def test_ingest_epitome_uses_canonical_source_id(tmp_path: Path):
+    source = make_source("pseudo_apollodorus_epitome_frazer_1921_xml")
+    xml_path = write_xml(
+        tmp_path,
+        """
+        <div subtype="chapter" n="4">
+          <div subtype="section" n="5">Ariadne helped Theseus.</div>
+        </div>
+        """,
+    )
+
+    passages = ingest_epitome(xml_path, source)
+
+    assert len(passages) == 1
+    passage = passages[0]
+    assert_common_passage_fields(passage, source.source_id)
+    assert passage["passage_id"] == f"{source.source_id}:4.5"
+    assert passage["reference"] == "Epitome 4.5"
+    assert passage["section"] == "4.5"
+
+
+def test_ingest_theogony_preserves_string_marker(tmp_path: Path):
+    source = make_source("hesiod_theogony_perseus_xml")
+    xml_path = write_xml(tmp_path, '<l n="929a">Heracles was born.</l>')
+
+    passages = ingest_theogony(xml_path, source)
+
+    assert len(passages) == 1
+    passage = passages[0]
+    assert_common_passage_fields(passage, source.source_id)
+    assert passage["passage_id"] == f"{source.source_id}:929a"
+    assert passage["reference"] == "Theogony line 929a"
+    assert passage["section"] == "929a"
+
+
+def test_load_source_manifest_reads_canonical_xml_sources():
+    project_root = Path(__file__).resolve().parents[1]
+
+    sources = load_source_manifest(project_root / "data/sources.json")
+
+    assert {
+        "hesiod_theogony_perseus_xml",
+        "pseudo_apollodorus_epitome_frazer_1921_xml",
+        "pseudo_apollodorus_library_frazer_1921_xml",
+    }.issubset(sources)
+
+
+def test_load_source_manifest_rejects_duplicate_ids(tmp_path: Path):
+    manifest_path = tmp_path / "sources.json"
+    source = {
+        "source_id": "duplicate",
+        "file_path": "data/raw/xml/source.xml",
+        "format": "xml",
+        "language": "en",
+        "sha256": "0" * 64,
+    }
+    manifest_path.write_text(
+        json.dumps({"sources": [source, source]}),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="Duplicate source_id"):
+        load_source_manifest(manifest_path)
+
+
+def test_validate_passage_records_rejects_duplicate_ids(tmp_path: Path):
+    source = make_source("hesiod_theogony_perseus_xml")
+    xml_path = write_xml(tmp_path, '<l n="1">Sing of the gods.</l>')
+    passage = ingest_theogony(xml_path, source)[0]
+
+    with pytest.raises(ValueError, match="Duplicate passage_id"):
+        validate_passage_records([passage, passage])
