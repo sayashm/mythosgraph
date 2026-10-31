@@ -9,6 +9,7 @@ from mythosgraph.processing.chunking import (
     chunk_kinds,
     count_words,
     ends_sentence,
+    group_by_passage_id,
     starts_sentence,
 )
 
@@ -58,6 +59,7 @@ def chunk_quality(
 ) -> dict[str, Any]:
     """Measure length, redundancy, sentence cuts, and section mixing."""
     passage_by_id = {str(passage["passage_id"]): passage for passage in passages}
+    group_by_id = group_by_passage_id(passages)
     word_counts = [int(chunk["word_count"]) for chunk in chunks]
     passage_words = sum(count_words(str(passage["text"])) for passage in passages)
     normalized = Counter(" ".join(str(chunk["text"]).split()) for chunk in chunks)
@@ -68,7 +70,7 @@ def chunk_quality(
     cross_group = 0
 
     for chunk in chunks:
-        has_note, has_body, groups = chunk_kinds(chunk, passage_by_id)
+        has_note, has_body, groups = chunk_kinds(chunk, passage_by_id, group_by_id)
         mixed_note_body += has_note and has_body
         cross_group += len(groups) > 1
 
@@ -82,6 +84,7 @@ def chunk_quality(
         "duplicate_chunks": sum(count - 1 for count in normalized.values()),
         **_cut_counts([str(chunk["text"]) for chunk in chunks]),
         "multi_passage_chunks": sum(len(chunk["passage_ids"]) > 1 for chunk in chunks),
+        "multi_page_chunks": sum(len(chunk["pages"]) > 1 for chunk in chunks),
         "mixed_note_body_chunks": mixed_note_body,
         "cross_group_chunks": cross_group,
         "split_passages": sum(count > 1 for count in chunks_per_passage.values()),
@@ -109,6 +112,7 @@ def select_chunk_samples(
 ) -> list[dict[str, Any]]:
     """Pick deterministic samples, including the first boundary problems."""
     passage_by_id = {str(passage["passage_id"]): passage for passage in passages}
+    group_by_id = group_by_passage_id(passages)
     samples = [
         _sample("first", chunks[0]),
         _sample("middle", chunks[len(chunks) // 2]),
@@ -122,7 +126,11 @@ def select_chunk_samples(
 
     for label, matches in finders.items():
         chunk = next(
-            (chunk for chunk in chunks if matches(chunk_kinds(chunk, passage_by_id))),
+            (
+                chunk
+                for chunk in chunks
+                if matches(chunk_kinds(chunk, passage_by_id, group_by_id))
+            ),
             None,
         )
 

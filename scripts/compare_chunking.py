@@ -1,12 +1,7 @@
-import json
 from pathlib import Path
 
-from mythosgraph.ingestion.validation import (
-    CANONICAL_OUTPUT_FILES,
-    audit_ingestion_outputs,
-    load_passage_output,
-    sha256_file,
-)
+from mythosgraph.ingestion.validation import sha256_file
+from mythosgraph.processing.chunk_pipeline import load_chunking_inputs, write_json
 from mythosgraph.processing.chunk_quality import (
     TINY_CHUNK_WORDS,
     chunk_quality,
@@ -19,57 +14,14 @@ from mythosgraph.processing.chunking import (
     ChunkingConfig,
     chunk_passages,
 )
-from mythosgraph.processing.pdf_cleaner import FRAZER_SOURCE_ID, HEUMANN_SOURCE_ID
 
 ROOT = Path(__file__).resolve().parents[1]
-CLEANED_PDF_SOURCE_IDS = (HEUMANN_SOURCE_ID, FRAZER_SOURCE_ID)
-CHUNKS_DIRECTORY = ROOT / "data/chunks"
-
-
-def write_json(file_path: Path, value: object) -> None:
-    file_path.parent.mkdir(parents=True, exist_ok=True)
-    file_path.write_text(
-        json.dumps(value, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-
-
-def chunking_inputs() -> dict[str, Path]:
-    """Use the cleaned view for PDFs and the canonical output for the rest."""
-    cleaning_report = json.loads(
-        (ROOT / "data/processed/pdf_cleaning_report.json").read_text(encoding="utf-8")
-    )
-    cleaned_hashes = {
-        source["source_id"]: source["output_sha256"]
-        for source in cleaning_report["sources"]
-    }
-    inputs: dict[str, Path] = {}
-
-    for source_id, output_path in CANONICAL_OUTPUT_FILES.items():
-        if source_id not in CLEANED_PDF_SOURCE_IDS:
-            inputs[source_id] = ROOT / output_path
-            continue
-
-        cleaned_path = ROOT / f"data/processed/cleaned/{source_id}.json"
-
-        if sha256_file(cleaned_path) != cleaned_hashes[source_id]:
-            raise ValueError(
-                f"Cleaned PDF output is stale for {source_id}; "
-                "run scripts/clean_pdf.py first"
-            )
-
-        inputs[source_id] = cleaned_path
-
-    return inputs
+COMPARISON_DIRECTORY = ROOT / "data/chunks/comparison"
 
 
 def main() -> None:
-    audit_ingestion_outputs(ROOT)
     config = ChunkingConfig()
-    inputs = chunking_inputs()
-    passages_by_source = {
-        source_id: load_passage_output(path) for source_id, path in inputs.items()
-    }
+    inputs, passages_by_source = load_chunking_inputs(ROOT)
     all_passages = [
         passage for passages in passages_by_source.values() for passage in passages
     ]
@@ -81,7 +33,7 @@ def main() -> None:
 
         for source_id, passages in passages_by_source.items():
             chunks = chunk_passages(passages, strategy, config)
-            output_path = CHUNKS_DIRECTORY / strategy / f"{source_id}.json"
+            output_path = COMPARISON_DIRECTORY / strategy / f"{source_id}.json"
             write_json(output_path, chunks)
             all_chunks.extend(chunks)
             source_reports[source_id] = {
@@ -101,7 +53,7 @@ def main() -> None:
             f"cross-group {totals['cross_group_chunks']}"
         )
 
-    report_path = CHUNKS_DIRECTORY / "chunking_comparison_report.json"
+    report_path = COMPARISON_DIRECTORY / "chunking_comparison_report.json"
     write_json(
         report_path,
         {

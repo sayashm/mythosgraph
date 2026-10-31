@@ -90,9 +90,9 @@ Evaluation will focus on answer correctness, retrieval quality, citation accurac
 
 🚧 Project Status
 
-Current Phase: Task 3.2 complete — next: finalize section-aware chunk output (Task 3.3)
+Current Phase: Phase 3 complete (Tasks 3.1–3.4) — next: Phase 4, Vector RAG
 
-The six canonical local sources pass the shared ingestion audit. The two PDFs also have a separate citation-preserving cleaned view with every exclusion recorded; three chunking strategies were compared on that corpus and section-aware chunking was selected (see `docs/chunking_comparison.md`).
+The six canonical local sources pass the shared ingestion audit. The two PDFs also have a separate citation-preserving cleaned view with every exclusion recorded; three chunking strategies were compared on that corpus, and section-aware chunking was selected (see `docs/chunking_comparison.md`). The official corpus has 2131 citation-safe chunks; each one maps back to its passages through character offsets and passes a reproducible quality gate (see `docs/chunk_corpus.md`).
 
 📄 License
 

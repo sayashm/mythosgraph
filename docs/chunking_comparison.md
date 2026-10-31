@@ -8,6 +8,8 @@
 
 **Decision:** `section_aware` is selected for the next tasks.
 
+> **Update after Task 3.3:** the numbers below are the Task 3.2 snapshot with chunk schema 0.1. Task 3.3 added PDF page continuation to `section_aware` (sentence-cut rate 0.212 -> 0.115), moved this comparison to `data/chunks/comparison/`, and renamed the runner to `scripts/compare_chunking.py`. The current numbers are in `docs/chunk_corpus.md`.
+
 ## 1. Input corpus and fixed settings
 
 All three strategies ran on the same six inputs with the same settings. PDFs use the Task 3.1 cleaned view; the other sources use their canonical ingestion output. The runner first re-runs the Phase 2 audit and refuses a cleaned PDF whose hash differs from `pdf_cleaning_report.json`.

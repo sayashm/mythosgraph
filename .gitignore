@@ -95,3 +95,9 @@ tmp/
 # ==========================================
 claude_report.md
 codex_report.md
+
+# ==========================================
+# Local project handoff documents (untracked)
+# ==========================================
+PROJECT_STATUS.md
+PROJECT_ROADMAP.md

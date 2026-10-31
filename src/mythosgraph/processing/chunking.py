@@ -1,14 +1,15 @@
 from __future__ import annotations
 
+import hashlib
 import math
 import re
-from collections.abc import Callable, Container
+from collections.abc import Callable, Container, Mapping
 from dataclasses import asdict, dataclass
 from typing import Any, cast
 
 from mythosgraph.ingestion.schema import PassageRecord, validate_passage_records
 
-CHUNK_SCHEMA_VERSION = "0.1"
+CHUNK_SCHEMA_VERSION = "1.0"
 SPAN_SEPARATOR = "\n\n"
 FIXED_SIZE = "fixed_size"
 RECURSIVE = "recursive"
@@ -71,8 +72,8 @@ def count_words(text: str) -> int:
     return len(_WORD_RE.findall(text))
 
 
-def structural_group(passage: PassageRecord, passage_ids: Container[str]) -> str:
-    """Return the unit that a citation-safe chunk must not cross.
+def _structural_group(passage: PassageRecord, passage_ids: Container[str]) -> str:
+    """Return the unit a citation-safe chunk must not cross, before continuation.
 
     Notes share a group only with other notes on the same parent passage.
     """
@@ -90,6 +91,53 @@ def structural_group(passage: PassageRecord, passage_ids: Container[str]) -> str
 
 def is_note(passage: PassageRecord) -> bool:
     return passage["section"] == "footnotes"
+
+
+def page_continuations(passages: list[PassageRecord]) -> set[int]:
+    """Indices of PDF body passages that continue the previous body page.
+
+    A page continues when the previous body page does not end a sentence and
+    this page starts in lowercase, i.e. one sentence runs across the break.
+    """
+    continuations: set[int] = set()
+    previous: int | None = None
+
+    for index, passage in enumerate(passages):
+        if is_note(passage) or passage["page"] is None:
+            continue
+        if (
+            previous is not None
+            and not ends_sentence(str(passages[previous]["text"]))
+            and not starts_sentence(str(passage["text"]))
+        ):
+            continuations.add(index)
+
+        previous = index
+
+    return continuations
+
+
+def structural_groups(passages: list[PassageRecord]) -> list[str]:
+    """Return one source's group key per passage, joining continued PDF pages."""
+    passage_ids = {str(passage["passage_id"]) for passage in passages}
+    groups = [_structural_group(passage, passage_ids) for passage in passages]
+    continuations = page_continuations(passages)
+    previous_body: int | None = None
+
+    for index, passage in enumerate(passages):
+        if is_note(passage) or passage["page"] is None:
+            continue
+        if index in continuations and previous_body is not None:
+            groups[index] = groups[previous_body]
+
+        previous_body = index
+
+    return groups
+
+
+def content_kind(passages: list[PassageRecord]) -> str:
+    notes = {is_note(passage) for passage in passages}
+    return "mixed" if len(notes) > 1 else ("note" if notes == {True} else "body")
 
 
 def _trim(text: str, start: int, end: int) -> tuple[int, int]:
@@ -207,6 +255,7 @@ def _build_chunk(
         "document_id": first["document_id"],
         "source_type": first["source_type"],
         "language": first["language"],
+        "content_kind": content_kind(span_passages),
         "passage_ids": unique("passage_id"),
         "spans": [
             {"passage_id": passages[index]["passage_id"], "start": start, "end": end}
@@ -216,6 +265,7 @@ def _build_chunk(
         "sections": unique("section"),
         "pages": unique("page"),
         "word_count": count_words(text),
+        "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
         "text": text,
     }
 
@@ -240,16 +290,22 @@ def _pack(pieces: list[_Piece], max_words: int) -> list[list[_Piece]]:
     return chunks
 
 
-def _pack_balanced(pieces: list[_Piece], max_words: int) -> list[list[_Piece]]:
+def _pack_balanced(
+    pieces: list[_Piece], max_words: int, glued: Container[int] = ()
+) -> list[list[_Piece]]:
     """Partition ordered pieces minimizing the squared unused budget per chunk.
 
     Each extra chunk adds cost, so the partition uses few chunks and spreads
-    words evenly instead of leaving a short tail fragment.
+    words evenly instead of leaving a short tail fragment. No chunk may start
+    at a piece index in ``glued``; if that is infeasible the glue is dropped.
     """
     best_cost = [0.0] + [math.inf] * len(pieces)
     best_start = [0] * (len(pieces) + 1)
 
     for end in range(1, len(pieces) + 1):
+        if end < len(pieces) and end in glued:
+            continue
+
         words = 0
 
         for start in range(end - 1, -1, -1):
@@ -262,6 +318,9 @@ def _pack_balanced(pieces: list[_Piece], max_words: int) -> list[list[_Piece]]:
 
             if cost < best_cost[end]:
                 best_cost[end], best_start[end] = cost, start
+
+    if glued and math.isinf(best_cost[-1]):
+        return _pack_balanced(pieces, max_words)
 
     chunks: list[list[_Piece]] = []
     end = len(pieces)
@@ -358,24 +417,37 @@ def _sentence_pieces(text: str, passage_index: int, max_words: int) -> list[_Pie
 
 
 def _section_aware(passages: list[PassageRecord], config: ChunkingConfig):
-    """Pack sentences inside one structural group; notes never join body text."""
-    passage_ids = {str(passage["passage_id"]) for passage in passages}
+    """Pack sentences inside one structural group; notes never join body text.
+
+    A sentence cut by a PDF page break is kept in one chunk across both pages.
+    """
+    continuations = page_continuations(passages)
     groups: dict[str, list[int]] = {}
 
-    for index, passage in enumerate(passages):
-        groups.setdefault(structural_group(passage, passage_ids), []).append(index)
+    for index, group in enumerate(structural_groups(passages)):
+        groups.setdefault(group, []).append(index)
 
     chunks: list[list[_Piece]] = []
 
     for indices in groups.values():
-        pieces = [
-            piece
-            for index in indices
-            for piece in _sentence_pieces(
+        pieces: list[_Piece] = []
+        glued: set[int] = set()
+
+        for index in indices:
+            passage_pieces = _sentence_pieces(
                 str(passages[index]["text"]), index, config.max_words
             )
-        ]
-        chunks.extend(_pack_balanced(pieces, config.max_words))
+
+            if (
+                index in continuations
+                and pieces
+                and pieces[-1].words + passage_pieces[0].words <= config.max_words
+            ):
+                glued.add(len(pieces))
+
+            pieces.extend(passage_pieces)
+
+        chunks.extend(_pack_balanced(pieces, config.max_words, glued))
 
     chunks.sort(key=lambda pieces: (pieces[0].passage_index, pieces[0].start))
     return chunks
@@ -463,6 +535,15 @@ def validate_chunks(
             raise ValueError(f"Chunk passage_ids do not match spans: {chunk_id}")
         if chunk["text"] != SPAN_SEPARATOR.join(texts):
             raise ValueError(f"Chunk text does not match its spans: {chunk_id}")
+        if chunk["content_kind"] != content_kind(
+            [passage_by_id[passage_id] for passage_id in span_ids]
+        ):
+            raise ValueError(f"Chunk content_kind is wrong: {chunk_id}")
+        if (
+            chunk["text_sha256"]
+            != hashlib.sha256(chunk["text"].encode("utf-8")).hexdigest()
+        ):
+            raise ValueError(f"Chunk text_sha256 is wrong: {chunk_id}")
         if not 0 < chunk["word_count"] <= config.max_words:
             raise ValueError(f"Chunk word_count is outside the budget: {chunk_id}")
         if chunk["word_count"] != count_words(chunk["text"]):
@@ -479,7 +560,25 @@ def validate_chunks(
                 raise ValueError(f"Passage text is not fully covered: {passage_id}")
 
 
-def chunk_kinds(chunk: ChunkRecord, passage_by_id: dict[str, PassageRecord]):
+def group_by_passage_id(passages: list[PassageRecord]) -> dict[str, str]:
+    """Map passage IDs to source-qualified structural groups for any corpus."""
+    by_source: dict[str, list[PassageRecord]] = {}
+
+    for passage in passages:
+        by_source.setdefault(str(passage["source_id"]), []).append(passage)
+
+    return {
+        str(passage["passage_id"]): f"{source_id}|{group}"
+        for source_id, source_passages in by_source.items()
+        for passage, group in zip(source_passages, structural_groups(source_passages))
+    }
+
+
+def chunk_kinds(
+    chunk: ChunkRecord,
+    passage_by_id: Mapping[str, PassageRecord],
+    group_by_id: Mapping[str, str],
+):
     """Return (has_note, has_body, structural group set) for one chunk."""
     span_passages = [
         cast(PassageRecord, passage_by_id[passage_id])
@@ -488,5 +587,5 @@ def chunk_kinds(chunk: ChunkRecord, passage_by_id: dict[str, PassageRecord]):
     return (
         any(is_note(passage) for passage in span_passages),
         any(not is_note(passage) for passage in span_passages),
-        {structural_group(passage, passage_by_id) for passage in span_passages},
+        {group_by_id[str(passage["passage_id"])] for passage in span_passages},
     )

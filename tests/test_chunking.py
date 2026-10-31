@@ -4,6 +4,10 @@ from pathlib import Path
 import pytest
 
 from mythosgraph.ingestion.schema import PassageRecord
+from mythosgraph.processing.chunk_pipeline import (
+    MANIFEST_PATH,
+    audit_chunk_corpus,
+)
 from mythosgraph.processing.chunk_quality import chunk_quality
 from mythosgraph.processing.chunking import (
     FIXED_SIZE,
@@ -33,6 +37,16 @@ def make_passage(locator: str, text: str, *, section: str | None = None):
         "page": None,
         "text": text,
     }
+
+
+def make_pdf_passage(page: int, text: str, *, footnote: bool = False):
+    suffix = f"page:{page}:footnotes" if footnote else f"page:{page}"
+    return dict(
+        make_passage(suffix, text, section="footnotes" if footnote else "primary_text"),
+        source_type="pdf",
+        reference=f"PDF page {page}",
+        page=page,
+    )
 
 
 def sentences(prefix: str, count: int, words: int = 5) -> str:
@@ -193,3 +207,79 @@ def test_real_library_chunks_round_trip_for_every_strategy():
     metrics = chunk_quality(chunk_passages(passages, SECTION_AWARE), passages)
     assert metrics["mixed_note_body_chunks"] == 0
     assert metrics["redundancy"] == 1.0
+
+
+def test_chunks_record_content_kind_and_text_hash():
+    passages = library_passages()
+
+    chunks = chunk_passages(passages, SECTION_AWARE, ChunkingConfig(max_words=60))
+
+    assert [chunk["content_kind"] for chunk in chunks] == ["body", "note", "body"]
+    assert all(len(chunk["text_sha256"]) == 64 for chunk in chunks)
+
+    mixed = chunk_passages(passages, FIXED_SIZE, ChunkingConfig(max_words=60))
+    assert mixed[0]["content_kind"] == "mixed"
+
+    tampered = [dict(chunks[0], content_kind="note"), *chunks[1:]]
+    with pytest.raises(ValueError, match="content_kind is wrong"):
+        validate_chunks(tampered, passages, ChunkingConfig(max_words=60))
+
+
+def test_section_aware_keeps_sentence_across_pdf_page_break():
+    passages = [
+        make_pdf_passage(9, sentences("muses", 3) + " Then she bore"),
+        make_pdf_passage(9, "1 A footnote.", footnote=True),
+        make_pdf_passage(10, "the mountains. " + sentences("zeus", 3)),
+        make_pdf_passage(11, sentences("gaia", 3)),
+    ]
+    config = ChunkingConfig(max_words=12, overlap_words=0)
+
+    chunks = chunk_passages(passages, SECTION_AWARE, config)
+    crossing = [chunk for chunk in chunks if len(chunk["pages"]) > 1]
+
+    assert len(crossing) == 1
+    assert crossing[0]["pages"] == [9, 10]
+    assert crossing[0]["text"].endswith("Then she bore\n\nthe mountains.")
+    assert all(chunk["pages"] != [10, 11] for chunk in chunks)
+    metrics = chunk_quality(chunks, passages)
+    assert metrics["cross_group_chunks"] == 0
+    assert metrics["mixed_note_body_chunks"] == 0
+    assert_round_trip(chunks, passages)
+
+
+def test_section_aware_drops_page_glue_that_exceeds_the_budget():
+    passages = [
+        make_pdf_passage(9, "Sky " + " ".join(["word"] * 9)),
+        make_pdf_passage(10, " ".join(["word"] * 10) + "."),
+    ]
+
+    chunks = chunk_passages(
+        passages, SECTION_AWARE, ChunkingConfig(max_words=12, overlap_words=0)
+    )
+
+    assert [chunk["pages"] for chunk in chunks] == [[9], [10]]
+
+
+def test_audit_chunk_corpus_requires_current_manifest(tmp_path: Path):
+    with pytest.raises(FileNotFoundError, match="Missing chunk manifest"):
+        audit_chunk_corpus(tmp_path)
+
+    manifest_path = tmp_path / MANIFEST_PATH
+    manifest_path.parent.mkdir(parents=True)
+    manifest_path.write_text(json.dumps({"chunk_schema_version": "0.1"}))
+
+    with pytest.raises(ValueError, match="Chunk manifest schema must be 1.0"):
+        audit_chunk_corpus(tmp_path)
+
+
+@pytest.mark.skipif(
+    not (PROJECT_ROOT / MANIFEST_PATH).is_file(),
+    reason="local chunk corpus is not available",
+)
+def test_real_chunk_corpus_passes_audit_gates():
+    report = audit_chunk_corpus(PROJECT_ROOT)
+
+    assert report["source_count"] == 6
+    assert report["totals"]["mixed_note_body_chunks"] == 0
+    assert report["totals"]["cross_group_chunks"] == 0
+    assert all(all(source["gates"].values()) for source in report["sources"])
