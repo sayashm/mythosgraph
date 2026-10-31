@@ -7,6 +7,14 @@ from pathlib import Path
 
 import pymupdf
 
+from mythosgraph.ingestion.schema import (
+    Document,
+    Passage,
+    PassageRecord,
+    Source,
+    validate_passage_records,
+)
+
 _PAGE_LABEL_RE = re.compile(
     r"^(?:\d+|[ivxlcdm]+)$",
     re.IGNORECASE,
@@ -25,6 +33,14 @@ class ExtractedPDFPage:
 class PDFExtractionResult:
     pages: list[ExtractedPDFPage]
     blank_pages: list[int]
+    total_pages: int
+
+
+@dataclass(frozen=True, slots=True)
+class PDFIngestionResult:
+    passages: list[PassageRecord]
+    blank_pages: list[int]
+    contentless_pages: list[int]
     total_pages: int
 
 
@@ -91,6 +107,22 @@ def _repeated_headers(
         for text, count in counts.items()
         if count >= minimum_repetitions
     }
+
+
+def _document_for_pdf_source(source: Source) -> Document:
+    if source.source_type != "pdf":
+        raise ValueError(f"Expected a PDF source, got {source.source_type!r}")
+
+    return Document.from_source(source)
+
+
+def _page_reference(page: ExtractedPDFPage) -> str:
+    reference = f"PDF page {page.pdf_page}"
+
+    if page.printed_page is not None:
+        reference += f" (printed page {page.printed_page})"
+
+    return reference
 
 
 def extract_pdf_pages(path: Path) -> PDFExtractionResult:
@@ -179,3 +211,50 @@ def extract_pdf_pages(path: Path) -> PDFExtractionResult:
             blank_pages=blank_pages,
             total_pages=len(document),
         )
+
+
+def ingest_pdf(pdf_path: Path, source: Source) -> PDFIngestionResult:
+    """Convert extracted PDF pages into canonical Passage records."""
+    document = _document_for_pdf_source(source)
+    extraction = extract_pdf_pages(pdf_path)
+    passages: list[PassageRecord] = []
+    contentless_pages: list[int] = []
+
+    for page in extraction.pages:
+        reference = _page_reference(page)
+        has_body = bool(page.text.strip())
+        has_footnotes = bool(page.footnotes.strip())
+
+        if not has_body and not has_footnotes:
+            contentless_pages.append(page.pdf_page)
+            continue
+
+        if has_body:
+            passage = Passage.create(
+                document,
+                locator=f"page:{page.pdf_page}",
+                reference=reference,
+                page=page.pdf_page,
+                text=page.text,
+            )
+            passages.append(passage.to_record())
+
+        if has_footnotes:
+            footnote_passage = Passage.create(
+                document,
+                locator=f"page:{page.pdf_page}:footnotes",
+                reference=f"{reference} footnotes",
+                section="footnotes",
+                page=page.pdf_page,
+                text=page.footnotes,
+            )
+            passages.append(footnote_passage.to_record())
+
+    validate_passage_records(passages, expected_source_id=source.source_id)
+
+    return PDFIngestionResult(
+        passages=passages,
+        blank_pages=extraction.blank_pages,
+        contentless_pages=contentless_pages,
+        total_pages=extraction.total_pages,
+    )

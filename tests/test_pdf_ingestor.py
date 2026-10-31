@@ -1,14 +1,55 @@
 from pathlib import Path
 
+import pymupdf
 import pytest
 
-from mythosgraph.ingestion.pdf_ingestor import extract_pdf_pages
+from mythosgraph.ingestion.pdf_ingestor import extract_pdf_pages, ingest_pdf
+from mythosgraph.ingestion.schema import Source
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PDF_PATH = (
     PROJECT_ROOT
     / "data/raw/pdf/hesiod_theogony_heumann_2021.pdf"
 )
+
+
+def make_pdf_source(file_path: str) -> Source:
+    return Source(
+        source_id="test_pdf_source",
+        file_path=file_path,
+        source_type="pdf",
+        language="en",
+        source_url="https://example.com/source",
+        download_url="https://example.com/source.pdf",
+        download_date="2026-10-31",
+        download_date_basis="test_fixture",
+        local_file_birth_time="2026-10-31T12:00:00+01:00",
+        upstream_revision="test-revision",
+        upstream_revision_type="test",
+        provenance_verified_at="2026-10-31",
+        sha256="0" * 64,
+        license_status="test_only",
+        redistribution_status="test_only",
+    )
+
+
+def write_pdf_fixture(path: Path) -> None:
+    with pymupdf.open() as document:
+        first_page = document.new_page(width=432, height=648)
+        first_page.insert_text((197, 42), "Theogony", fontsize=10)
+        first_page.insert_text((54, 100), "First body passage.", fontsize=10)
+        first_page.draw_line((54, 554), (162, 554), width=0.5)
+        first_page.insert_text((54, 575), "1 A synthetic footnote.", fontsize=9)
+        first_page.insert_text((210, 615), "1", fontsize=9)
+
+        document.new_page(width=432, height=648)
+
+        third_page = document.new_page(width=432, height=648)
+        third_page.insert_text((197, 42), "Theogony", fontsize=10)
+        third_page.insert_text((54, 100), "Second body passage.", fontsize=10)
+        third_page.insert_text((210, 615), "2", fontsize=9)
+
+        document.save(path)
 
 
 @pytest.mark.skipif(
@@ -30,3 +71,30 @@ def test_extract_heumann_theogony_pdf():
     assert page.printed_page == "6"
     assert "Mnemosyne" in page.text
     assert "Ouranos = Sky or Heavens" in page.footnotes
+
+
+def test_ingest_pdf_creates_body_and_footnote_passages(tmp_path: Path):
+    pdf_path = tmp_path / "fixture.pdf"
+    write_pdf_fixture(pdf_path)
+    source = make_pdf_source(str(pdf_path))
+
+    result = ingest_pdf(pdf_path, source)
+
+    assert result.total_pages == 3
+    assert result.blank_pages == [2]
+    assert result.contentless_pages == []
+    assert [passage["passage_id"] for passage in result.passages] == [
+        "test_pdf_source:page:1",
+        "test_pdf_source:page:1:footnotes",
+        "test_pdf_source:page:3",
+    ]
+
+    body, footnotes, second_body = result.passages
+
+    assert body["reference"] == "PDF page 1 (printed page 1)"
+    assert body["page"] == 1
+    assert body["text"] == "First body passage."
+    assert footnotes["section"] == "footnotes"
+    assert footnotes["page"] == 1
+    assert footnotes["text"] == "1 A synthetic footnote."
+    assert second_body["reference"] == "PDF page 3 (printed page 2)"
