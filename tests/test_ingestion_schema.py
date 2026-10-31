@@ -24,7 +24,17 @@ def make_source(source_id: str) -> Source:
         file_path=f"data/raw/xml/{source_id}.xml",
         source_type="xml",
         language="en",
+        source_url="https://example.com/source",
+        download_url="https://example.com/source.xml",
+        download_date="2026-10-29",
+        download_date_basis="test_fixture",
+        local_file_birth_time="2026-10-29T12:00:00+01:00",
+        upstream_revision="test-revision",
+        upstream_revision_type="test",
+        provenance_verified_at="2026-10-31",
         sha256="0" * 64,
+        license_status="test_only",
+        redistribution_status="test_only",
     )
 
 
@@ -118,6 +128,20 @@ def test_load_source_manifest_reads_canonical_xml_sources():
         "pseudo_apollodorus_epitome_frazer_1921_xml",
         "pseudo_apollodorus_library_frazer_1921_xml",
     }.issubset(sources)
+    assert all(
+        source.download_url.startswith("https://") for source in sources.values()
+    )
+    assert all(source.upstream_revision for source in sources.values())
+    assert all(source.redistribution_status for source in sources.values())
+
+
+def test_source_review_covers_every_manifest_source():
+    project_root = Path(__file__).resolve().parents[1]
+    sources = load_source_manifest(project_root / "data/sources.json")
+    source_review = (project_root / "docs/source_review.md").read_text(encoding="utf-8")
+
+    for source_id in sources:
+        assert f"`{source_id}`" in source_review
 
 
 def test_load_source_manifest_rejects_duplicate_ids(tmp_path: Path):
@@ -127,14 +151,48 @@ def test_load_source_manifest_rejects_duplicate_ids(tmp_path: Path):
         "file_path": "data/raw/xml/source.xml",
         "format": "xml",
         "language": "en",
+        "source_url": "https://example.com/source",
+        "download_url": "https://example.com/source.xml",
+        "download_date": "2026-10-29",
+        "download_date_basis": "test_fixture",
+        "local_file_birth_time": "2026-10-29T12:00:00+01:00",
+        "upstream_revision": "test-revision",
+        "upstream_revision_type": "test",
+        "provenance_verified_at": "2026-10-31",
         "sha256": "0" * 64,
+        "license_status": "test_only",
+        "redistribution_status": "test_only",
     }
     manifest_path.write_text(
-        json.dumps({"sources": [source, source]}),
+        json.dumps({"schema_version": SCHEMA_VERSION, "sources": [source, source]}),
         encoding="utf-8",
     )
 
     with pytest.raises(ValueError, match="Duplicate source_id"):
+        load_source_manifest(manifest_path)
+
+
+def test_load_source_manifest_rejects_missing_provenance(tmp_path: Path):
+    manifest_path = tmp_path / "sources.json"
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "schema_version": SCHEMA_VERSION,
+                "sources": [
+                    {
+                        "source_id": "missing-download-url",
+                        "file_path": "data/raw/xml/source.xml",
+                        "format": "xml",
+                        "language": "en",
+                        "sha256": "0" * 64,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="source_url"):
         load_source_manifest(manifest_path)
 
 

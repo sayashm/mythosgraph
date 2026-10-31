@@ -1,5 +1,6 @@
 import json
 from dataclasses import asdict, dataclass
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -18,13 +19,54 @@ def _required_string(record: dict[str, Any], field: str) -> str:
     return value
 
 
+def _required_https_url(record: dict[str, Any], field: str) -> str:
+    value = _required_string(record, field)
+
+    if not value.startswith("https://"):
+        raise ValueError(f"Manifest field {field!r} must use HTTPS")
+
+    return value
+
+
+def _required_iso_date(record: dict[str, Any], field: str) -> str:
+    value = _required_string(record, field)
+
+    try:
+        date.fromisoformat(value)
+    except ValueError as error:
+        raise ValueError(f"Manifest field {field!r} must be an ISO date") from error
+
+    return value
+
+
+def _required_iso_datetime(record: dict[str, Any], field: str) -> str:
+    value = _required_string(record, field)
+
+    try:
+        datetime.fromisoformat(value)
+    except ValueError as error:
+        raise ValueError(f"Manifest field {field!r} must be an ISO datetime") from error
+
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class Source:
     source_id: str
     file_path: str
     source_type: str
     language: str
+    source_url: str
+    download_url: str
+    download_date: str
+    download_date_basis: str
+    local_file_birth_time: str
+    upstream_revision: str
+    upstream_revision_type: str
+    provenance_verified_at: str
     sha256: str
+    license_status: str
+    redistribution_status: str
 
     @classmethod
     def from_manifest_record(cls, record: dict[str, Any]) -> "Source":
@@ -42,7 +84,19 @@ class Source:
             file_path=_required_string(record, "file_path"),
             source_type=_required_string(record, "format"),
             language=_required_string(record, "language"),
+            source_url=_required_https_url(record, "source_url"),
+            download_url=_required_https_url(record, "download_url"),
+            download_date=_required_iso_date(record, "download_date"),
+            download_date_basis=_required_string(record, "download_date_basis"),
+            local_file_birth_time=_required_iso_datetime(
+                record, "local_file_birth_time"
+            ),
+            upstream_revision=_required_string(record, "upstream_revision"),
+            upstream_revision_type=_required_string(record, "upstream_revision_type"),
+            provenance_verified_at=_required_iso_date(record, "provenance_verified_at"),
             sha256=sha256,
+            license_status=_required_string(record, "license_status"),
+            redistribution_status=_required_string(record, "redistribution_status"),
         )
 
 
@@ -119,6 +173,10 @@ class Passage:
 
 def load_source_manifest(manifest_path: Path) -> dict[str, Source]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    if manifest.get("schema_version") != SCHEMA_VERSION:
+        raise ValueError(f"Source manifest schema must be {SCHEMA_VERSION}")
+
     records = manifest.get("sources")
 
     if not isinstance(records, list):

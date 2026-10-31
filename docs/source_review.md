@@ -4,7 +4,7 @@
 
 This document records the provenance, bibliographic details, licensing evidence, selection decisions, and outstanding verification tasks for the six initial MythosGraph source files.
 
-**Review updated:** 2026-10-30
+**Review updated:** 2026-10-31
 
 **Project use:** Educational, research-oriented, noncommercial development.
 
@@ -18,6 +18,21 @@ This document records the provenance, bibliographic details, licensing evidence,
 - Record attribution, upstream links, modifications, and the license applicable to each source.
 - Do not assume that a source's license automatically applies to MythosGraph's Python code.
 - Keep raw source files out of the public Git repository until redistribution rights are confirmed.
+
+## Provenance verification
+
+On 2026-10-31, each local file was compared with its official upstream source. Exact URLs, local acquisition timestamps, upstream revisions or file fingerprints, and SHA-256 values are stored in `data/sources.json`.
+
+| Source ID | Local acquisition evidence | Upstream evidence | Integrity result |
+|---|---|---|---|
+| `hesiod_evelyn_white_1914` | File birth time: 2026-10-29 | Gutenberg last update 2020-06-22 | Byte-for-byte match |
+| `hesiod_theogony_perseus_xml` | File birth time: 2026-10-29 | Perseus commit `a6eb0cc3e6f6e382934a2c8b33577d2fb4371e00` | Byte-for-byte match |
+| `pseudo_apollodorus_library_frazer_1921_xml` | File birth time: 2026-10-29 | Perseus commit `a6eb0cc3e6f6e382934a2c8b33577d2fb4371e00` | Byte-for-byte match |
+| `pseudo_apollodorus_epitome_frazer_1921_xml` | File birth time: 2026-10-29 | Perseus commit `a6eb0cc3e6f6e382934a2c8b33577d2fb4371e00` | Byte-for-byte match |
+| `pseudo_apollodorus_library_frazer_1921_vol1_pdf` | File birth time: 2026-10-29 | Internet Archive SHA-1 `f26f03056a725f0690b4238c424ca54f67120562` | MD5 and SHA-1 match |
+| `hesiod_theogony_heumann_2021_pdf` | File birth time: 2026-10-30 | Internet Archive SHA-1 `56b60ed6b930c5c9b3151f738b6be7429fcb331f` | MD5 and SHA-1 match |
+
+The acquisition dates are derived from local filesystem birth times because original download logs were not retained. They are recorded with `download_date_basis: local_file_birth_time`, not presented as server-side audit timestamps.
 
 ---
 
@@ -58,9 +73,9 @@ Project Gutenberg identifies the ebook as public domain in the United States. Hu
 **Outstanding tasks:**
 - [ ] Confirm copyright and redistribution status for the intended jurisdictions.
 - [ ] Identify the exact boundaries of *Theogony* within the collection.
-- [ ] Record SHA-256 and acquisition metadata.
-- [ ] Register the source in `data/sources.json`.
-- [ ] Validate extracted text against the original.
+- [x] Record SHA-256 and acquisition metadata.
+- [x] Register the source in `data/sources.json`.
+- [x] Validate the complete local file byte-for-byte against the official download.
 
 ---
 
@@ -96,9 +111,9 @@ The inspected `teiHeader` identifies the Perseus Project but does **not** includ
 - Inspected local XML `teiHeader` / `publicationStmt`.
 
 **Outstanding tasks:**
-- [ ] Record the exact upstream XML URL and repository commit.
+- [x] Record the exact upstream XML URL and repository commit.
 - [ ] Verify that no file-specific exception supersedes the repository license.
-- [ ] Record SHA-256 and acquisition metadata.
+- [x] Record SHA-256 and acquisition metadata.
 - [ ] Document attribution and transformations before redistribution.
 
 ---
@@ -136,8 +151,8 @@ The inspected XML `publicationStmt` contains an explicit `<availability><licence
 - https://creativecommons.org/licenses/by-sa/4.0/
 
 **Outstanding tasks:**
-- [ ] Record the exact upstream XML URL and repository commit.
-- [ ] Record SHA-256 and acquisition metadata.
+- [x] Record the exact upstream XML URL and repository commit.
+- [x] Record SHA-256 and acquisition metadata.
 - [ ] Prepare attribution and change notices for any published adaptations.
 
 ---
@@ -175,8 +190,8 @@ The inspected XML `publicationStmt` contains an explicit `<availability><licence
 - https://creativecommons.org/licenses/by-sa/4.0/
 
 **Outstanding tasks:**
-- [ ] Record the exact upstream XML URL and repository commit.
-- [ ] Record SHA-256 and acquisition metadata.
+- [x] Record the exact upstream XML URL and repository commit.
+- [x] Record SHA-256 and acquisition metadata.
 - [ ] Prepare attribution and change notices for any published adaptations.
 
 ---
@@ -216,8 +231,8 @@ Frazer died in 1941. Under the usual EU copyright term of 70 years after the end
 
 **Outstanding tasks:**
 - [ ] Check digital-copy reuse terms and any added editorial material.
-- [ ] Record the exact downloaded PDF URL and SHA-256.
-- [ ] Confirm the PDF is image-only or determine which pages have extractable text.
+- [x] Record the exact downloaded PDF URL, SHA-256 and Internet Archive file fingerprint.
+- [x] Determine which pages have extractable text; see `docs/source_quality_report.md`.
 - [ ] Validate OCR output against the Frazer XML while recording edition differences.
 
 ---
@@ -235,9 +250,9 @@ Frazer died in 1941. Under the usual EU copyright term of 70 years after the end
 | Publication date (archive metadata) | 2021-04-27 |
 | Hosting platform | Internet Archive |
 | Internet Archive identifier (as shown in item metadata) | `hesiods-theogony-translated-by-michael-heumann` |
-| Format | PDF; text-layer status not yet independently tested |
+| Format | PDF with extractable text on 51 of 53 pages |
 | Local path | `data/raw/pdf/hesiod_theogony_heumann_2021.pdf` |
-| Direct PDF URL | https://ia600508.us.archive.org/11/items/hesiods-theogony-translated-by-michael-heumann/Hesiod%27s%20Theogony%20-%20Translated%20by%20Michael%20Heumann.pdf |
+| Direct PDF URL | https://archive.org/download/hesiods-theogony-translated-by-michael-heumann/Hesiod%27s%20Theogony%20-%20Translated%20by%20Michael%20Heumann.pdf |
 
 ### Copyright and licensing assessment
 
@@ -245,7 +260,7 @@ Frazer died in 1941. Under the usual EU copyright term of 70 years after the end
 
 The Internet Archive item page displayed **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** under “Usage.” This is a modern translation; it should **not** be treated as public domain merely because the ancient source text is old.
 
-The archive metadata is evidence of the **license asserted on the item page**, but the review has not independently established that the rights holder authorized this license. Under the stated license, reuse requires attribution; licensed adaptations that are shared must meet ShareAlike terms; and use must be **noncommercial** unless separate permission or another legal basis applies.
+The archive metadata is evidence of the **license asserted on the item page**, but the review has not independently established that the rights holder authorized this license. The metadata lists `mheumann68@gmail.com` as uploader and Michael Heumann as a creator; this consistency is useful evidence but does not independently verify identity or licensing authority. Under the stated license, reuse requires attribution; licensed adaptations that are shared must meet ShareAlike terms; and use must be **noncommercial** unless separate permission or another legal basis applies.
 
 **Working license:** CC BY-NC-SA 4.0 (as stated by the Internet Archive item; authority verification pending).
 
@@ -258,8 +273,8 @@ The archive metadata is evidence of the **license asserted on the item page**, b
 
 **Outstanding tasks:**
 - [ ] Verify that the stated CC license was applied by the translator or another authorized rights holder.
-- [ ] Record the exact downloaded PDF URL and SHA-256.
-- [ ] Test whether the PDF contains extractable text or requires OCR.
+- [x] Record the exact downloaded PDF URL, SHA-256 and Internet Archive file fingerprint.
+- [x] Test whether the PDF contains extractable text or requires OCR.
 - [ ] Document attribution and modifications for any released excerpts or adaptations.
 - [ ] Reassess permissions before any commercial deployment.
 
@@ -269,12 +284,12 @@ The archive metadata is evidence of the **license asserted on the item page**, b
 
 | Source ID | Selection | Licensing / copyright assessment | File validation |
 |---|---|---|---|
-| `hesiod_evelyn_white_1914` | Provisional | Gutenberg: US public domain; EU translation status provisionally assessed | Pending |
-| `hesiod_theogony_perseus_xml` | Provisional | CC BY-SA 4.0 repository default; item-level check pending | Pending |
-| `pseudo_apollodorus_library_frazer_1921_xml` | Selected | CC BY-SA 4.0 expressly declared in XML | Pending |
-| `pseudo_apollodorus_epitome_frazer_1921_xml` | Selected | CC BY-SA 4.0 expressly declared in XML | Pending |
-| `pseudo_apollodorus_library_frazer_1921_vol1_pdf` | Provisional | Frazer translation likely EU public domain; digital copy review pending | Pending |
-| `hesiod_theogony_heumann_2021_pdf` | Provisional | CC BY-NC-SA 4.0 asserted on archive item; rights-holder check pending | Pending |
+| `hesiod_evelyn_white_1914` | Provisional | Gutenberg: US public domain; EU translation status provisionally assessed | Exact official file match |
+| `hesiod_theogony_perseus_xml` | Provisional | CC BY-SA 4.0 repository default; item-level exception check pending | Exact pinned-revision match |
+| `pseudo_apollodorus_library_frazer_1921_xml` | Selected | CC BY-SA 4.0 expressly declared in XML | Exact pinned-revision match |
+| `pseudo_apollodorus_epitome_frazer_1921_xml` | Selected | CC BY-SA 4.0 expressly declared in XML | Exact pinned-revision match |
+| `pseudo_apollodorus_library_frazer_1921_vol1_pdf` | Local processing only | Frazer translation likely EU public domain; digital-copy rights unverified | IA MD5/SHA-1 match |
+| `hesiod_theogony_heumann_2021_pdf` | Noncommercial provisional | CC BY-NC-SA 4.0 asserted in archive metadata; authority check pending | IA MD5/SHA-1 match |
 
 ## Publication and processing policy
 

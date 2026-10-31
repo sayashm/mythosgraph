@@ -179,7 +179,7 @@ Entityهای آغازین می توانند `Deity`، `Hero`، `MythologicalBein
 
 **معیار خروج:** هیچ فایل بدون provenance وارد pipeline نشود؛ hashها صحیح باشند؛ وضعیت مجوز و محدودیت انتشار روشن باشد؛ quality report و MVP scope review شده باشند.
 
-**وضعیت فعلی:** شش منبع و hashها تأیید شده اند؛ source review و quality report مقدماتی وجود دارد. مجوز نهایی برخی فایل ها، download date، upstream revision، completeness و مقایسه editionها باز است. فاز 1 «پیشرفته ولی ناتمام» است.
+**وضعیت فعلی:** gate توسعه محلی فاز 1 در 2026-10-31 بسته شد. هر شش منبع URL دقیق، acquisition basis، upstream revision/fingerprint، SHA-256، license status و redistribution status دارند و validator محلی آن ها را کنترل می کند. مسائل حقوقی حل نشده با محدودیت صریح باقی مانده اند؛ بنابراین gate انتشار عمومی هنوز بسته است. completeness و مقایسه editionها در taskهای ingestion/quality ادامه می یابد.
 
 ### فاز 2 - استخراج اسناد
 
@@ -326,11 +326,10 @@ Entityهای آغازین می توانند `Deity`، `Hero`، `MythologicalBein
 
 ## 7. ترتیب عملی از وضعیت امروز
 
-Task 2.0 تکمیل و در checkpoint `6d104f6` ثبت شده است. ترتیب بعدی:
+Task 2.0 تکمیل و در checkpoint `6d104f6` ثبت شده است؛ provenance فاز 1 نیز برای توسعه محلی تکمیل شده است. ترتیب بعدی:
 
-1. پایان دادن رسمی به metadata/provenance و تصمیم های مجوز باز فاز 1.
-2. PDF parser صفحه به صفحه همراه page number و empty-page report.
-3. TXT parser و باقی validation فاز 2.
+1. PDF parser صفحه به صفحه همراه page number و empty-page report.
+2. TXT parser و باقی validation فاز 2.
 
 نقطه دقیق اجرا و معیار پذیرش همیشه در `PROJECT_STATUS.md` نگهداری می شود.
 
