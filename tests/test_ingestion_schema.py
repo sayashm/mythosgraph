@@ -1,4 +1,6 @@
 import json
+import xml.etree.ElementTree as ET
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -116,6 +118,61 @@ def test_ingest_theogony_preserves_string_marker(tmp_path: Path):
     assert passage["passage_id"] == f"{source.source_id}:929a"
     assert passage["reference"] == "Theogony line 929a"
     assert passage["section"] == "929a"
+
+
+def test_ingest_theogony_rejects_malformed_xml(tmp_path: Path):
+    source = make_source("hesiod_theogony_perseus_xml")
+    xml_path = tmp_path / "malformed.xml"
+    xml_path.write_text("<TEI><text>", encoding="utf-8")
+
+    with pytest.raises(ET.ParseError):
+        ingest_theogony(xml_path, source)
+
+
+def test_ingest_theogony_rejects_missing_file(tmp_path: Path):
+    source = make_source("hesiod_theogony_perseus_xml")
+
+    with pytest.raises(FileNotFoundError):
+        ingest_theogony(tmp_path / "missing.xml", source)
+
+
+def test_ingest_theogony_skips_empty_text_and_preserves_unicode(tmp_path: Path):
+    source = make_source("hesiod_theogony_perseus_xml")
+    xml_path = write_xml(
+        tmp_path,
+        """
+        <l n="1"><note>Editorial note only</note></l>
+        <l n="2">Mnemosyne — Μνημοσύνη</l>
+        """,
+    )
+
+    passages = ingest_theogony(xml_path, source)
+
+    assert len(passages) == 1
+    assert passages[0]["passage_id"].endswith(":2")
+    assert passages[0]["text"] == "Mnemosyne — Μνημοσύνη"
+
+
+def test_ingest_theogony_rejects_duplicate_markers(tmp_path: Path):
+    source = make_source("hesiod_theogony_perseus_xml")
+    xml_path = write_xml(
+        tmp_path,
+        '<l n="1">First.</l><l n="1">Second.</l>',
+    )
+
+    with pytest.raises(ValueError, match="Duplicate passage_id"):
+        ingest_theogony(xml_path, source)
+
+
+def test_ingest_theogony_rejects_non_xml_source(tmp_path: Path):
+    source = replace(
+        make_source("hesiod_theogony_perseus_xml"),
+        source_type="txt",
+    )
+    xml_path = write_xml(tmp_path, '<l n="1">Sing of the gods.</l>')
+
+    with pytest.raises(ValueError, match="Expected an XML source"):
+        ingest_theogony(xml_path, source)
 
 
 def test_load_source_manifest_reads_canonical_xml_sources():

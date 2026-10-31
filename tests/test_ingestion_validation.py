@@ -16,6 +16,7 @@ from mythosgraph.ingestion.schema import (
 from mythosgraph.ingestion.validation import (
     CANONICAL_OUTPUT_FILES,
     audit_ingestion_outputs,
+    load_passage_output,
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -181,6 +182,33 @@ def test_audit_ingestion_outputs_rejects_empty_output(tmp_path: Path):
             tmp_path,
             output_files={source.source_id: "data/processed/sample.json"},
         )
+
+
+def test_load_passage_output_rejects_malformed_json(tmp_path: Path):
+    output_path = tmp_path / "malformed.json"
+    output_path.write_text("{", encoding="utf-8")
+
+    with pytest.raises(json.JSONDecodeError):
+        load_passage_output(output_path)
+
+
+@pytest.mark.parametrize(
+    ("payload", "message"),
+    [
+        ({"passages": []}, "must be a JSON list"),
+        (["not-an-object"], "must be a JSON object"),
+    ],
+)
+def test_load_passage_output_rejects_invalid_shape(
+    tmp_path: Path,
+    payload,
+    message,
+):
+    output_path = tmp_path / "invalid-shape.json"
+    output_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ValueError, match=message):
+        load_passage_output(output_path)
 
 
 @pytest.mark.skipif(

@@ -112,12 +112,60 @@ def test_ingest_theogony_txt_rejects_invalid_utf8(tmp_path: Path):
         ingest_theogony_txt(txt_path, source)
 
 
+def test_ingest_theogony_txt_rejects_missing_file(tmp_path: Path):
+    txt_path = tmp_path / "missing.txt"
+    source = make_txt_source(str(txt_path))
+
+    with pytest.raises(FileNotFoundError):
+        ingest_theogony_txt(txt_path, source)
+
+
+def test_ingest_theogony_txt_rejects_wrong_extension(tmp_path: Path):
+    txt_path = tmp_path / "source.md"
+    txt_path.write_text(fixture_text(), encoding="utf-8")
+    source = make_txt_source(str(txt_path))
+
+    with pytest.raises(ValueError, match="Expected a .txt file"):
+        ingest_theogony_txt(txt_path, source)
+
+
 def test_ingest_theogony_txt_rejects_missing_work_heading(tmp_path: Path):
     txt_path = tmp_path / "missing.txt"
     txt_path.write_text("ENDNOTES\n", encoding="utf-8")
     source = make_txt_source(str(txt_path))
 
     with pytest.raises(ValueError, match="Theogony heading"):
+        ingest_theogony_txt(txt_path, source)
+
+
+def test_ingest_theogony_txt_rejects_empty_line_range(tmp_path: Path):
+    txt_path = tmp_path / "empty.txt"
+    txt_path.write_text(
+        """THE THEOGONY
+
+(ll. 1-2)
+
+THE CATALOGUES OF WOMEN AND EOIAE1701
+
+ENDNOTES
+""",
+        encoding="utf-8",
+    )
+    source = make_txt_source(str(txt_path))
+
+    with pytest.raises(ValueError, match="contain no text"):
+        ingest_theogony_txt(txt_path, source)
+
+
+def test_ingest_theogony_txt_rejects_missing_endnote(tmp_path: Path):
+    txt_path = tmp_path / "missing-note.txt"
+    txt_path.write_text(
+        fixture_text().replace("1602 (return) [ Second note.]\n", ""),
+        encoding="utf-8",
+    )
+    source = make_txt_source(str(txt_path))
+
+    with pytest.raises(ValueError, match="Missing Theogony endnotes: 1602"):
         ingest_theogony_txt(txt_path, source)
 
 

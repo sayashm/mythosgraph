@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pymupdf
@@ -99,4 +100,30 @@ def test_ingest_pdf_rejects_corrupt_file(tmp_path: Path):
     source = make_pdf_source(str(pdf_path))
 
     with pytest.raises(pymupdf.FileDataError):
+        ingest_pdf(pdf_path, source)
+
+
+def test_ingest_pdf_rejects_missing_file(tmp_path: Path):
+    pdf_path = tmp_path / "missing.pdf"
+    source = make_pdf_source(str(pdf_path))
+
+    with pytest.raises(FileNotFoundError):
+        ingest_pdf(pdf_path, source)
+
+
+def test_ingest_pdf_rejects_wrong_extension(tmp_path: Path):
+    pdf_path = tmp_path / "source.txt"
+    pdf_path.write_text("Not a PDF.", encoding="utf-8")
+    source = make_pdf_source(str(pdf_path))
+
+    with pytest.raises(ValueError, match="Expected a .pdf file"):
+        ingest_pdf(pdf_path, source)
+
+
+def test_ingest_pdf_rejects_non_pdf_source(tmp_path: Path):
+    pdf_path = tmp_path / "fixture.pdf"
+    write_pdf_fixture(pdf_path)
+    source = replace(make_pdf_source(str(pdf_path)), source_type="xml")
+
+    with pytest.raises(ValueError, match="Expected a PDF source"):
         ingest_pdf(pdf_path, source)
