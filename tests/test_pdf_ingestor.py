@@ -7,10 +7,7 @@ from mythosgraph.ingestion.pdf_ingestor import extract_pdf_pages, ingest_pdf
 from mythosgraph.ingestion.schema import Source
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-PDF_PATH = (
-    PROJECT_ROOT
-    / "data/raw/pdf/hesiod_theogony_heumann_2021.pdf"
-)
+PDF_PATH = PROJECT_ROOT / "data/raw/pdf/hesiod_theogony_heumann_2021.pdf"
 
 
 def make_pdf_source(file_path: str) -> Source:
@@ -62,10 +59,7 @@ def test_extract_heumann_theogony_pdf():
     assert result.blank_pages == [2, 4]
     assert len(result.pages) == 51
 
-    page = next(
-        page for page in result.pages
-        if page.pdf_page == 10
-    )
+    page = next(page for page in result.pages if page.pdf_page == 10)
 
     assert page.printed_page == "6"
     assert "Mnemosyne" in page.text

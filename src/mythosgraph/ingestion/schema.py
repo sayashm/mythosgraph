@@ -202,35 +202,95 @@ def validate_passage_records(
     passages: list[PassageRecord],
     *,
     expected_source_id: str | None = None,
+    expected_document: Document | None = None,
 ) -> None:
     required_fields = set(Passage.__dataclass_fields__)
     passage_ids: set[str] = set()
 
+    if expected_document is not None:
+        if (
+            expected_source_id is not None
+            and expected_source_id != expected_document.source_id
+        ):
+            raise ValueError("Expected source_id does not match expected document")
+        expected_source_id = expected_document.source_id
+
     for passage in passages:
+        if not isinstance(passage, dict):
+            raise ValueError("Each passage must be an object")
+
         missing_fields = required_fields - passage.keys()
 
         if missing_fields:
             missing = ", ".join(sorted(missing_fields))
             raise ValueError(f"Passage is missing required fields: {missing}")
 
+        extra_fields = passage.keys() - required_fields
+
+        if extra_fields:
+            extra = ", ".join(sorted(extra_fields))
+            raise ValueError(f"Passage contains unexpected fields: {extra}")
+
         passage_id = passage["passage_id"]
         source_id = passage["source_id"]
         document_id = passage["document_id"]
+        source_type = passage["source_type"]
+        language = passage["language"]
+        reference = passage["reference"]
+        section = passage["section"]
+        page = passage["page"]
         text = passage["text"]
 
         if passage["schema_version"] != SCHEMA_VERSION:
             raise ValueError(f"Unsupported passage schema: {passage['schema_version']}")
-        if not isinstance(passage_id, str) or not passage_id.startswith(
-            f"{source_id}:"
-        ):
+        if not isinstance(source_id, str) or not source_id.strip():
+            raise ValueError("Passage source_id must be a non-empty string")
+        if not isinstance(passage_id, str) or not passage_id.strip():
+            raise ValueError("Passage passage_id must be a non-empty string")
+        if not passage_id.startswith(f"{source_id}:"):
             raise ValueError("passage_id must start with the canonical source_id")
         if passage_id in passage_ids:
             raise ValueError(f"Duplicate passage_id: {passage_id}")
+        if not isinstance(document_id, str) or not document_id.strip():
+            raise ValueError("Passage document_id must be a non-empty string")
         if document_id != f"document:{source_id}":
             raise ValueError("document_id must be derived from the canonical source_id")
         if expected_source_id is not None and source_id != expected_source_id:
             raise ValueError(f"Unexpected source_id: {source_id}")
+        if not isinstance(source_type, str) or not source_type.strip():
+            raise ValueError("Passage source_type must be a non-empty string")
+        if not isinstance(language, str) or not language.strip():
+            raise ValueError("Passage language must be a non-empty string")
+        if not isinstance(reference, str) or not reference.strip():
+            raise ValueError("Passage reference must be a non-empty string")
+        if section is not None and (
+            not isinstance(section, str) or not section.strip()
+        ):
+            raise ValueError("Passage section must be null or a non-empty string")
+        if page is not None and (
+            not isinstance(page, int) or isinstance(page, bool) or page < 1
+        ):
+            raise ValueError("Passage page must be null or a positive integer")
         if not isinstance(text, str) or not text.strip():
             raise ValueError("Passage text must be a non-empty string")
 
+        if expected_document is not None:
+            if passage["schema_version"] != expected_document.schema_version:
+                raise ValueError("Passage schema_version does not match document")
+            if document_id != expected_document.document_id:
+                raise ValueError("Passage document_id does not match document")
+            if source_type != expected_document.source_type:
+                raise ValueError("Passage source_type does not match document")
+            if language != expected_document.language:
+                raise ValueError("Passage language does not match document")
+
         passage_ids.add(passage_id)
+
+
+def validate_document(document: Document, source: Source) -> None:
+    expected_document = Document.from_source(source)
+
+    if document != expected_document:
+        raise ValueError(
+            f"Document does not match canonical source {source.source_id!r}"
+        )

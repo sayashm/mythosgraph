@@ -144,9 +144,7 @@ def test_ingest_real_evelyn_white_theogony():
     assert result.body_passages == 88
     assert result.footnote_passages == 31
     assert len(result.passages) == 119
-    assert result.referenced_note_ids == [
-        str(note_id) for note_id in range(1601, 1632)
-    ]
+    assert result.referenced_note_ids == [str(note_id) for note_id in range(1601, 1632)]
     assert result.passages[0]["passage_id"].endswith("theogony:1-25")
     assert result.passages[87]["passage_id"].endswith("theogony:1021-1022")
     assert result.passages[-1]["passage_id"].endswith("theogony:note:1631")

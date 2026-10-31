@@ -102,11 +102,16 @@ def _font_based_footnote_boundary(page: pymupdf.Page) -> float | None:
     if not body_measurements:
         return None
 
-    body_characters = sum(character_count for _, _, character_count in body_measurements)
-    body_font_size = sum(
-        font_size * character_count
-        for _, font_size, character_count in body_measurements
-    ) / body_characters
+    body_characters = sum(
+        character_count for _, _, character_count in body_measurements
+    )
+    body_font_size = (
+        sum(
+            font_size * character_count
+            for _, font_size, character_count in body_measurements
+        )
+        / body_characters
+    )
 
     candidates = [
         y0
@@ -132,11 +137,7 @@ def _footnote_boundary(page: pymupdf.Page) -> float | None:
     for drawing in page.get_drawings():
         rect = drawing["rect"]
 
-        is_lower_page = (
-            page_height * 0.65
-            <= rect.y0
-            <= page_height * 0.90
-        )
+        is_lower_page = page_height * 0.65 <= rect.y0 <= page_height * 0.90
         is_thin_rule = rect.height <= 1.5
         is_long_enough = rect.width >= page_width * 0.20
 
@@ -166,11 +167,7 @@ def _repeated_headers(
 
     minimum_repetitions = 2 if len(document) < 20 else 3
 
-    return {
-        text
-        for text, count in counts.items()
-        if count >= minimum_repetitions
-    }
+    return {text for text, count in counts.items() if count >= minimum_repetitions}
 
 
 def _document_for_pdf_source(source: Source) -> Document:
@@ -234,9 +231,8 @@ def extract_pdf_pages(path: Path) -> PDFExtractionResult:
                 if not text:
                     continue
 
-                is_page_header = (
-                    y1 <= page_height * 0.09
-                    and (text in repeated_headers or len(text) <= 80)
+                is_page_header = y1 <= page_height * 0.09 and (
+                    text in repeated_headers or len(text) <= 80
                 )
 
                 if is_page_header:
@@ -251,10 +247,7 @@ def extract_pdf_pages(path: Path) -> PDFExtractionResult:
                     printed_page = text
                     continue
 
-                is_footnote = (
-                    footnote_boundary is not None
-                    and y0 >= footnote_boundary
-                )
+                is_footnote = footnote_boundary is not None and y0 >= footnote_boundary
 
                 if is_footnote:
                     footnote_blocks.append(text)
