@@ -23,7 +23,7 @@
 
 - `ruff format --check .`: همه فایل ها format شده اند.
 - `ruff check .`: بدون خطا.
-- `pytest -q`: 49 تست موفق؛ 7 هشدار deprecation از PyMuPDF/SWIG.
+- `pytest -q`: 55 تست موفق؛ 49 تست gate فاز 2 و 6 تست سیاست پاکسازی PDF؛ 7 هشدار deprecation از PyMuPDF/SWIG.
 - `scripts/validate_ingestion.py`: 6 Source، 6 Document و 2665 Passage؛ صفر متن خالی و صفر ID تکراری.
 - پوشش قالب: XML برابر 1695 Passage شامل 602 body و 1093 note؛ PDF برابر 851 و TXT برابر 119 Passage.
 

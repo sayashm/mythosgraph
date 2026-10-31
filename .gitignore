@@ -90,3 +90,8 @@ tmp/
 !pyproject.toml
 !uv.lock
 !README.md
+# ==========================================
+# Agent handoff reports (local only)
+# ==========================================
+claude_report.md
+codex_report.md

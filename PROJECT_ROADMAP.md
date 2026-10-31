@@ -196,7 +196,7 @@ Entityهای آغازین می توانند `Deity`، `Hero`، `MythologicalBein
 
 **معیار خروج:** هر سه parser خروجی schema-versioned می دهند؛ همه passageها به source canonical برمی گردند؛ تست ها و نمونه review دستی سبزند.
 
-**وضعیت فعلی:** فاز 2 در 2026-10-31 و checkpoint `542a781` بسته شد. parserهای XML، PDF و TXT، validation مشترک Task 2.4 و error matrix/sample review Task 2.5 تکمیل شده اند. noteهای TEI از body جدا و با parent locator پایدار به Passageهای `section="footnotes"` تبدیل می شوند. audit deterministic زنجیره raw hash -> Source -> Document -> Passage را برای 6 منبع، 6 سند و 2665 passage شامل 1695 XML، 851 PDF و 119 TXT، بدون duplicate یا empty text تأیید می کند و 49 تست سبز است. PDF quality filtering، offsets/ranges دقیق تر، metadata کامل note و serialization مستقل Document باز هستند؛ quality filtering در Task 3.1 انجام می شود.
+**وضعیت فعلی:** فاز 2 در 2026-10-31 و checkpoint `542a781` بسته شد. parserهای XML، PDF و TXT، validation مشترک Task 2.4 و error matrix/sample review Task 2.5 تکمیل شده اند. noteهای TEI از body جدا و با parent locator پایدار به Passageهای `section="footnotes"` تبدیل می شوند. audit deterministic زنجیره raw hash -> Source -> Document -> Passage را برای 6 منبع، 6 سند و 2665 passage شامل 1695 XML، 851 PDF و 119 TXT، بدون duplicate یا empty text تأیید می کند و 49 تست gate فاز 2 سبز است. quality filtering در Task 3.1 تکمیل شده؛ offsets/ranges دقیق تر، metadata کامل note و serialization مستقل Document همچنان باز هستند.
 
 ### فاز 3 - پردازش متن
 
@@ -211,7 +211,7 @@ Entityهای آغازین می توانند `Deity`، `Hero`، `MythologicalBein
 
 **معیار خروج:** هر chunk به passage اصلی برگردد و روش انتخابی با نمونه های قبل/بعد و مقایسه ثبت شود.
 
-**وضعیت فعلی:** Task 3.1 گام بعدی است و هنوز پیاده سازی نشده است. `data/chunks/` فقط placeholder است.
+**وضعیت فعلی:** Task 3.1 در working tree تکمیل و محلی تأیید شده است. خروجی ingestion کامل حفظ می شود و یک نمای پاک شده جدا برای دو PDF ساخته می شود: 851 passage ورودی به 374 passage شامل 229 body و 145 footnote کاهش یافته است. تمام 525 تصمیم صفحه و 477 passage حذف شده با دلیل در گزارش deterministic ثبت می شوند و reference/page/passage ID رکوردهای نگه داشته شده تغییر نمی کند. Task 3.2، مقایسه روش های chunking، گام بعدی است؛ `data/chunks/` هنوز فقط placeholder است.
 
 ### فاز 4 - Vector RAG
 
@@ -328,8 +328,8 @@ Entityهای آغازین می توانند `Deity`، `Hero`، `MythologicalBein
 
 فازهای 1 و 2 برای توسعه محلی تکمیل شده اند. ترتیب بعدی:
 
-1. Task 3.1: طبقه بندی و پاکسازی citation-safe محتوای PDF با گزارش موارد فیلترشده و نمونه قبل/بعد.
-2. Task 3.2: مقایسه روش های chunking پس از تثبیت متن پاکسازی شده.
+1. ثبت و review تغییرات Task 3.1 که اکنون در working tree کامل اند.
+2. Task 3.2: مقایسه روش های chunking روی متن پاکسازی شده.
 
 نقطه دقیق اجرا و معیار پذیرش همیشه در `PROJECT_STATUS.md` نگهداری می شود.
 
@@ -401,6 +401,7 @@ uv run pytest -v
 ```bash
 uv run python scripts/ingest_tei.py
 uv run python scripts/ingest_pdf.py
+uv run python scripts/clean_pdf.py
 uv run python scripts/ingest_txt.py
 uv run python scripts/validate_ingestion.py
 uv run python scripts/review_ingestion_samples.py

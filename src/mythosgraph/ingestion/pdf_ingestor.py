@@ -14,6 +14,7 @@ from mythosgraph.ingestion.schema import (
     Source,
     validate_passage_records,
 )
+from mythosgraph.processing.pdf_cleaner import normalize_pdf_text
 
 _PAGE_LABEL_RE = re.compile(
     r"^(?:\d+|[ivxlcdm]+)$",
@@ -45,8 +46,8 @@ class PDFIngestionResult:
 
 
 def _normalize_text(text: str) -> str:
-    """Collapse repeated whitespace while keeping readable text."""
-    return " ".join(text.split())
+    """Normalize PDF text without joining unrelated blocks."""
+    return normalize_pdf_text(text)
 
 
 def _text_blocks(page: pymupdf.Page) -> list[tuple]:

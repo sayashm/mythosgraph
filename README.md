@@ -90,9 +90,9 @@ Evaluation will focus on answer correctness, retrieval quality, citation accurac
 
 🚧 Project Status
 
-Current Phase: Phase 2 complete — starting Phase 3 text processing
+Current Phase: Task 3.1 complete — next: chunking comparison
 
-The six canonical local sources now pass the shared ingestion audit. The next task is citation-safe cleanup and content classification before chunking.
+The six canonical local sources pass the shared ingestion audit. The two PDFs also have a separate citation-preserving cleaned view with every exclusion recorded; the next task compares chunking strategies.
 
 📄 License
 
