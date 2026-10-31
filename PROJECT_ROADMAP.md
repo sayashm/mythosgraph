@@ -196,7 +196,7 @@ Entityهای آغازین می توانند `Deity`، `Hero`، `MythologicalBein
 
 **معیار خروج:** هر سه parser خروجی schema-versioned می دهند؛ همه passageها به source canonical برمی گردند؛ تست ها و نمونه review دستی سبزند.
 
-**وضعیت فعلی:** Task 2.0 در 2026-10-31 تکمیل شد. schema نسخه `1.0` برای `Source`، `Document` و `Passage` وجود دارد؛ source IDها از manifest می آیند؛ سه ingestor تست مستقیم دارند؛ و 602 passage canonical و deterministic تولید می شوند. PDF و TXT شروع نشده اند و offsets/ranges، editorial note storage و serialization مستقل Document باز هستند. این فاز هنوز فقط «شروع شده» است.
+**وضعیت فعلی:** Taskهای 2.0 و 2.1 در 2026-10-31 تکمیل شدند. schema نسخه `1.0` برای `Source`، `Document` و `Passage` وجود دارد؛ سه TEI ingestor تعداد 602 passage و دو PDF ingestor تعداد 851 passage محلی تولید می کنند. PDFها page، page label، body، footnote، blank/contentless report و canonical ID دارند. خروجی PDF به دلیل محدودیت بازنشر فقط در `data/processed/` ignored نگهداری می شود. TXT parser، offsets/ranges و serialization مستقل Document هنوز باز هستند.
 
 ### فاز 3 - پردازش متن
 
@@ -326,10 +326,10 @@ Entityهای آغازین می توانند `Deity`، `Hero`، `MythologicalBein
 
 ## 7. ترتیب عملی از وضعیت امروز
 
-Task 2.0 تکمیل و در checkpoint `6d104f6` ثبت شده است؛ provenance فاز 1 نیز برای توسعه محلی تکمیل شده است. ترتیب بعدی:
+Task 2.0 و PDF Task 2.1 تکمیل شده اند؛ provenance فاز 1 نیز برای توسعه محلی تکمیل شده است. ترتیب بعدی:
 
-1. PDF parser صفحه به صفحه همراه page number و empty-page report.
-2. TXT parser و باقی validation فاز 2.
+1. TXT parser با مرز اثر/بخش، encoding صریح و canonical Passageها.
+2. باقی validation مشترک فاز 2 و review نمونه خروجی هر سه قالب.
 
 نقطه دقیق اجرا و معیار پذیرش همیشه در `PROJECT_STATUS.md` نگهداری می شود.
 
@@ -400,6 +400,7 @@ uv run pytest -v
 
 ```bash
 uv run python scripts/ingest_tei.py
+uv run python scripts/ingest_pdf.py
 ```
 
 ### guardrailهای repository
