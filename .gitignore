@@ -53,6 +53,7 @@ data/embeddings/
 # Vector & Graph Database Storage
 # ==========================================
 qdrant_storage/
+data/qdrant/
 neo4j/data/
 neo4j/logs/
 neo4j/plugins/
