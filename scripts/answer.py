@@ -31,6 +31,7 @@ from mythosgraph.generation.answer import (
     build_prompt,
     select_context,
 )
+from mythosgraph.generation.citations import add_citations, load_passages, load_sources
 from mythosgraph.retrieval.qdrant_store import (
     DEFAULT_QDRANT_URL,
     collection_spec,
@@ -98,21 +99,26 @@ def main() -> None:
         args.context,
         tuple(args.prices) if args.prices else None,
     )
+    chunks_by_id = {chunk["chunk_id"]: chunk for chunk in chunks}
+    used_sources = {
+        chunks_by_id[used["chunk_id"]]["source_id"] for used in record["used_chunks"]
+    }
+    add_citations(
+        record, chunks_by_id, load_passages(ROOT, used_sources), load_sources(ROOT)
+    )
     log_path = append_answer_log(ROOT, record)
 
     print(textwrap.fill(record["answer"], 100))
     print()
-    for entry in record["context"]:
-        used = (
-            "*"
-            if entry["chunk_id"]
-            in {chunk["chunk_id"] for chunk in record["used_chunks"]}
-            else " "
-        )
-        print(
-            f"{used} [{entry['label']}] {entry['source_id']} | "
-            f"{', '.join(entry['references'][:3])}"
-        )
+    for citation in record["citations"]:
+        print(f"[{citation['label']}] {citation['display']}")
+        print(f"     chunk {citation['chunk_id']} ({citation['content_kind']})")
+    cited = {citation["label"] for citation in record["citations"]}
+    unused = [
+        entry["label"] for entry in record["context"] if entry["label"] not in cited
+    ]
+    if unused:
+        print(f"Offered but not cited: {', '.join(unused)}")
     print()
     print(
         json.dumps(

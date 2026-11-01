@@ -225,6 +225,7 @@ def answer_question(
                 "source_id": result["source_id"],
                 "references": result["references"],
                 "score": result["score"],
+                "text_sha256": result.get("text_sha256"),
             }
             for label, result in labels.items()
         ],

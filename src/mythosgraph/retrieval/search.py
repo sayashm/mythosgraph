@@ -67,6 +67,7 @@ def semantic_search(
                 "passage_ids": chunk["passage_ids"],
                 "references": chunk["references"],
                 "pages": chunk["pages"],
+                "text_sha256": chunk["text_sha256"],
                 "text": chunk["text"],
             }
         )
