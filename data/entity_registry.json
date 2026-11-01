@@ -1,0 +1,189 @@
+{
+  "registry_version": "1.0",
+  "curation": "Small, reviewed-local seed for the family MVP; unknown names remain unresolved.",
+  "entities": [
+    {
+      "entity_id": "entity:zeus",
+      "canonical_name": "Zeus",
+      "entity_type": "Deity",
+      "automatic_names": [
+        "Zeus"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:hera",
+      "canonical_name": "Hera",
+      "entity_type": "Deity",
+      "automatic_names": [
+        "Hera"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:rhea",
+      "canonical_name": "Rhea",
+      "entity_type": "Titan",
+      "automatic_names": [
+        "Rhea"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:cronus",
+      "canonical_name": "Cronus",
+      "entity_type": "Titan",
+      "automatic_names": [
+        "Cronus",
+        "Cronos"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:gaia",
+      "canonical_name": "Gaia",
+      "entity_type": "Deity",
+      "automatic_names": [
+        "Gaia"
+      ],
+      "contextual_names": [
+        {
+          "name": "Earth",
+          "passage_ids": [
+            "pseudo_apollodorus_library_frazer_1921_xml:1.1.1",
+            "pseudo_apollodorus_library_frazer_1921_xml:1.1.1:note:1"
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "entity:uranus",
+      "canonical_name": "Uranus",
+      "entity_type": "Deity",
+      "automatic_names": [
+        "Uranus"
+      ],
+      "contextual_names": [
+        {
+          "name": "Sky",
+          "passage_ids": [
+            "pseudo_apollodorus_library_frazer_1921_xml:1.1.1",
+            "pseudo_apollodorus_library_frazer_1921_xml:1.1.1:note:1"
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "entity:athena",
+      "canonical_name": "Athena",
+      "entity_type": "Deity",
+      "automatic_names": [
+        "Athena"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:apollo",
+      "canonical_name": "Apollo",
+      "entity_type": "Deity",
+      "automatic_names": [
+        "Apollo"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:artemis",
+      "canonical_name": "Artemis",
+      "entity_type": "Deity",
+      "automatic_names": [
+        "Artemis"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:perseus",
+      "canonical_name": "Perseus",
+      "entity_type": "Hero",
+      "automatic_names": [
+        "Perseus"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:heracles",
+      "canonical_name": "Heracles",
+      "entity_type": "Hero",
+      "automatic_names": [
+        "Heracles",
+        "Hercules"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:poseidon",
+      "canonical_name": "Poseidon",
+      "entity_type": "Deity",
+      "automatic_names": [
+        "Poseidon"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:hebe",
+      "canonical_name": "Hebe",
+      "entity_type": "Deity",
+      "automatic_names": [
+        "Hebe"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:hephaestus",
+      "canonical_name": "Hephaestus",
+      "entity_type": "Deity",
+      "automatic_names": [
+        "Hephaestus"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:alcmena",
+      "canonical_name": "Alcmena",
+      "entity_type": "Person",
+      "automatic_names": [
+        "Alcmena",
+        "Alcmene"
+      ],
+      "contextual_names": []
+    },
+    {
+      "entity_id": "entity:cerberus_hound",
+      "canonical_name": "Cerberus (hound)",
+      "entity_type": "MythologicalBeing",
+      "automatic_names": [],
+      "contextual_names": [
+        {
+          "name": "Cerberus",
+          "passage_ids": [
+            "hesiod_theogony_perseus_xml:310",
+            "pseudo_apollodorus_library_frazer_1921_xml:2.5.12"
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "entity:cerberus_epitome_7_28",
+      "canonical_name": "Cerberus (Epitome 7.28)",
+      "entity_type": "Person",
+      "automatic_names": [],
+      "contextual_names": [
+        {
+          "name": "Cerberus",
+          "passage_ids": [
+            "pseudo_apollodorus_epitome_frazer_1921_xml:7.28"
+          ]
+        }
+      ]
+    }
+  ]
+}
