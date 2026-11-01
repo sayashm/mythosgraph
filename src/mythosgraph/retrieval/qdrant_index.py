@@ -14,11 +14,12 @@ from mythosgraph.retrieval.qdrant_store import (
     PAYLOAD_SCHEMA_VERSION,
     CollectionSpec,
     chunk_payload,
+    client_mode,
     is_local,
     point_id,
 )
 
-INDEX_MANIFEST_PATH = "data/index/qdrant_index_manifest.json"
+INDEX_DIRECTORY = "data/index"
 INDEX_SCHEMA_VERSION = "1.0"
 UPSERT_BATCH_SIZE = 256
 SCROLL_PAGE_SIZE = 512
@@ -157,7 +158,9 @@ def index_manifest(
     return {
         "index_schema_version": INDEX_SCHEMA_VERSION,
         "payload_schema_version": PAYLOAD_SCHEMA_VERSION,
-        "mode": "local" if is_local(client) else "server",
+        "mode": client_mode(client),
+        "location": client.init_options.get("path") or client.init_options["url"],
+        "server_version": None if is_local(client) else client.info().version,
         "collection": spec.to_record(),
         "embedding_cache_key": embedding_manifest["cache_key"],
         "embedding_vectors_sha256": embedding_manifest["vectors_sha256"],
@@ -167,15 +170,25 @@ def index_manifest(
     }
 
 
-def write_index_manifest(project_root: Path, manifest: dict[str, Any]) -> None:
-    write_json(project_root / INDEX_MANIFEST_PATH, manifest)
+def index_manifest_path(project_root: Path, mode: str) -> Path:
+    """One manifest per mode, so a local index never vouches for the server."""
+    return project_root / INDEX_DIRECTORY / f"qdrant_{mode}_index_manifest.json"
+
+
+def write_index_manifest(project_root: Path, manifest: dict[str, Any]) -> Path:
+    file_path = index_manifest_path(project_root, manifest["mode"])
+    write_json(file_path, manifest)
+    return file_path
 
 
 def check_index_manifest(
-    project_root: Path, spec: CollectionSpec, embedding_manifest: dict[str, Any]
+    project_root: Path,
+    spec: CollectionSpec,
+    embedding_manifest: dict[str, Any],
+    mode: str,
 ) -> dict[str, Any]:
     """The recorded index must come from the current embeddings."""
-    file_path = project_root / INDEX_MANIFEST_PATH
+    file_path = index_manifest_path(project_root, mode)
 
     if not file_path.is_file():
         raise FileNotFoundError(f"Missing index manifest: {file_path}")

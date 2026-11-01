@@ -5,19 +5,25 @@ import numpy as np
 import pytest
 from qdrant_client import models
 
-from mythosgraph.embeddings.store import DEFAULT_CONFIG, EMBEDDING_MANIFEST_NAME
+from mythosgraph.embeddings.store import (
+    DEFAULT_CONFIG,
+    EMBEDDING_MANIFEST_NAME,
+    load_corpus_embeddings,
+)
 from mythosgraph.embeddings.store import corpus_path as embedding_corpus_path
 from mythosgraph.retrieval.qdrant_index import (
-    INDEX_MANIFEST_PATH,
     audit_index,
     check_index_manifest,
     index_chunks,
     index_manifest,
+    index_manifest_path,
     write_index_manifest,
 )
 from mythosgraph.retrieval.qdrant_store import (
+    DEFAULT_QDRANT_URL,
     PAYLOAD_FIELDS,
     CollectionSpec,
+    check_collection,
     collection_spec,
     ensure_collection,
     open_client,
@@ -113,32 +119,60 @@ def test_index_manifest_must_match_current_embeddings(tmp_path, client):
         "chunk_manifest_sha256": "def",
     }
     audit = audit_index(client, SPEC, chunks, vectors)
-    write_index_manifest(
-        tmp_path, index_manifest(client, SPEC, embedding_manifest, audit)
-    )
+    manifest = index_manifest(client, SPEC, embedding_manifest, audit)
+    write_index_manifest(tmp_path, manifest)
 
-    assert check_index_manifest(tmp_path, SPEC, embedding_manifest)["mode"] == "local"
+    assert manifest["server_version"] is None
+    assert check_index_manifest(tmp_path, SPEC, embedding_manifest, "local")
+    with pytest.raises(FileNotFoundError):
+        check_index_manifest(tmp_path, SPEC, embedding_manifest, "server")
     with pytest.raises(ValueError, match="Embeddings changed"):
         check_index_manifest(
-            tmp_path, SPEC, dict(embedding_manifest, vectors_sha256="new")
+            tmp_path, SPEC, dict(embedding_manifest, vectors_sha256="new"), "local"
         )
     with pytest.raises(ValueError, match="another collection"):
         check_index_manifest(
-            tmp_path, CollectionSpec(name="other", dimension=3), embedding_manifest
+            tmp_path,
+            CollectionSpec(name="other", dimension=3),
+            embedding_manifest,
+            "local",
         )
 
 
-def test_official_index_matches_the_embeddings():
-    manifest_path = PROJECT_ROOT / INDEX_MANIFEST_PATH
+@pytest.mark.parametrize("mode", ["local", "server"])
+def test_official_index_manifest_matches_the_embeddings(mode):
     embeddings_path = (
         embedding_corpus_path(PROJECT_ROOT, DEFAULT_CONFIG) / EMBEDDING_MANIFEST_NAME
     )
 
-    if not manifest_path.is_file() or not embeddings_path.is_file():
-        pytest.skip("Official Qdrant index is not built")
+    if not index_manifest_path(PROJECT_ROOT, mode).is_file():
+        pytest.skip(f"Official {mode} Qdrant index is not built")
 
     embedding_manifest = json.loads(embeddings_path.read_text(encoding="utf-8"))
     spec = collection_spec(DEFAULT_CONFIG, embedding_manifest["dimension"])
-    manifest = check_index_manifest(PROJECT_ROOT, spec, embedding_manifest)
+    manifest = check_index_manifest(PROJECT_ROOT, spec, embedding_manifest, mode)
 
     assert manifest["audit"]["points"] == embedding_manifest["chunk_count"]
+
+
+def test_running_server_holds_the_full_index():
+    """Integration check against the Docker server; skipped when it is down."""
+    client = open_client(PROJECT_ROOT, DEFAULT_QDRANT_URL)
+
+    try:
+        client.info()
+    except Exception:
+        client.close()
+        pytest.skip("Qdrant server is not running")
+
+    try:
+        chunks, vectors, embedding_manifest = load_corpus_embeddings(PROJECT_ROOT)
+        spec = collection_spec(DEFAULT_CONFIG, embedding_manifest["dimension"])
+
+        if not client.collection_exists(spec.name):
+            pytest.skip("Server collection is not built")
+
+        check_collection(client, spec)
+        assert audit_index(client, spec, chunks, vectors)["points"] == len(chunks)
+    finally:
+        client.close()

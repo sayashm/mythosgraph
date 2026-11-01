@@ -1,0 +1,16 @@
+# Local Qdrant server for MythosGraph (Task 4.3/4.4).
+#   docker compose up -d qdrant     dashboard: http://localhost:6333/dashboard
+services:
+  qdrant:
+    # v1.20.0, pinned by digest; matches qdrant-client 1.20.0.
+    image: qdrant/qdrant:v1.20.0@sha256:9bfc89f9914fc14876a88c05270685921a55b8877b254a98bcc1cc2f0a424cd2
+    container_name: mythosgraph-qdrant
+    ports:
+      # Bound to localhost only; the server has no API key.
+      - "127.0.0.1:6333:6333" # REST and dashboard
+      - "127.0.0.1:6334:6334" # gRPC
+    volumes:
+      - ./qdrant_storage:/qdrant/storage
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    mem_limit: 1g

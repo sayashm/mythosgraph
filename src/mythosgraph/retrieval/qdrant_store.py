@@ -11,6 +11,8 @@ from mythosgraph.embeddings.store import DEFAULT_CONFIG, EmbeddingConfig
 from mythosgraph.processing.chunking import ChunkRecord
 
 QDRANT_PATH = "data/qdrant"
+# The Docker server from docker-compose.yml; local mode is for tests and offline use.
+DEFAULT_QDRANT_URL = "http://localhost:6333"
 PAYLOAD_SCHEMA_VERSION = "1.0"
 # Fixed namespace so a chunk_id always maps to the same point ID.
 POINT_ID_NAMESPACE = uuid.UUID("6f1d2a4e-8c3b-5e7f-9a10-4d2c6b8e0f13")
@@ -87,6 +89,10 @@ def open_client(project_root: Path, url: str | None = None) -> QdrantClient:
 
 def is_local(client: QdrantClient) -> bool:
     return client.init_options.get("path") is not None
+
+
+def client_mode(client: QdrantClient) -> str:
+    return "local" if is_local(client) else "server"
 
 
 def collection_settings(client: QdrantClient, name: str) -> dict[str, Any]:

@@ -6,13 +6,11 @@
 
 ## 1. Decision
 
-**Qdrant runs in `qdrant-client` local mode** (on disk in `data/qdrant/`, ignored by Git, inside the Python process). A Qdrant server is supported through the same code with `--url`.
+**The project's vector store is a Qdrant server in Docker** (`docker-compose.yml`): image `qdrant/qdrant:v1.20.0` pinned by digest, the same version as `qdrant-client` 1.20.0. Ports 6333 (REST and dashboard) and 6334 (gRPC) are bound to `127.0.0.1` only, because the server has no API key. Data lives in `qdrant_storage/` (ignored by Git), the container is limited to 1 GB, and telemetry is off. All scripts use `http://localhost:6333` by default.
 
-Reasons:
+Task 4.3 first used `qdrant-client` local mode (on disk in `data/qdrant/`) while Docker was not running. Local mode is kept behind `--local` for tests and offline work; the collection settings, point IDs and payload are the same in both modes.
 
-- Docker Desktop is installed but not running, and running it costs about 1-2 GB of the 8 GB unified memory. EmbeddingGemma already needs about 5.4 GB on MPS while embedding.
-- 2131 points is a small collection. Local mode holds all of them in memory, with peak RSS about 300 MB (section 4).
-- Switching to a server later is one flag. The collection settings, point IDs and payload stay the same.
+Memory: the server uses about 520-620 MB with the full index (section 4). Embedding (about 5.4 GB on MPS) should still not run at the same time; stop the server with `docker compose stop qdrant` before a full re-embedding.
 
 What local mode does not do (from the client's own warnings and `meta.json`):
 
@@ -27,7 +25,7 @@ What local mode does not do (from the client's own warnings and `meta.json`):
 | Name | `chunks__embeddinggemma-2__c366985ea99e93b0` | model key + embedding cache key (`docs/embedding_corpus.md`), so vectors from another model or config cannot mix into it |
 | Vector | one unnamed vector, 768 dimensions | read from the audited embedding manifest, not hard-coded in the script |
 | Distance | `Cosine` | the model is trained for cosine similarity; the vectors are already unit length, so cosine equals the dot product and the ranking matches Task 4.1/4.2 |
-| HNSW (server only) | m 16, ef_construct 100 | Qdrant defaults; with about 2000 points they cost little memory |
+| HNSW (server only) | m 16, ef_construct 100 | Qdrant defaults. Qdrant builds the graph only for segments above its indexing threshold (about 10,000 KB of vectors), so with 2131 points it still searches exactly (`indexed_vectors_count` 0) |
 | Payload indexes (server only) | keyword on `source_id`, `content_kind`, `passage_ids` | filters for Task 4.5 (for example body chunks only, or one work) |
 
 Qdrant's `Cosine` distance normalizes vectors when they are stored. Because the stored vectors are already normalized (max norm error 1.2e-7), this changes nothing.
@@ -40,18 +38,18 @@ Qdrant's `Cosine` distance normalizes vectors when they are stored. Because the 
 
 ## 4. Measurements
 
-Setup (`scripts/setup_qdrant.py`): 1.5 s, peak RSS 149 MB, 20 KB on disk. A second run finds the collection, checks it and leaves it unchanged.
+Server (Docker, full index of 2131 points from Task 4.4):
 
-A test load of all 2131 real vectors into a separate local store in the scratch directory (indexing the project collection is Task 4.4):
-
-| Step | Result |
+| Measure | Result |
 |---|---|
-| Upload 2131 points with payload | 1.2 s |
-| Reopen from disk | 0.12 s |
-| One top-10 query | 6.2 ms |
-| Top 10 versus numpy dot product | identical |
-| Peak RSS of the whole process | 305 MB |
-| Disk | 18 MB |
+| Collection status | green, 4 segments |
+| Payload indexes | `source_id`, `content_kind`, `passage_ids`, keyword, 2131 points each |
+| Container memory | 617 MB after indexing, 523 MB after a restart (limit 1 GB) |
+| Disk | 132 MB in `qdrant_storage/` (mostly the write-ahead log and segment files) |
+| One top-10 query from Python | 4.9 ms, same top 10 as a numpy dot product |
+| After `docker compose restart` | all 2131 points pass the audit again |
+
+Local mode (Task 4.3, a test load into a separate store): setup 1.5 s and peak RSS 149 MB; with 2131 points, upload 1.2 s, one query 6.2 ms, identical top 10 to numpy, peak RSS 305 MB and 18 MB on disk.
 
 ## 5. Checks
 
@@ -59,14 +57,14 @@ A test load of all 2131 real vectors into a separate local store in the scratch 
 
 ## 6. Schema and migration note
 
-`payload_schema_version` 1.0 is new in Task 4.3, so nothing has to be migrated. `qdrant-client` (1.20.0) was added to the main dependencies.
+`payload_schema_version` 1.0 is new in Task 4.3, so nothing has to be migrated. `qdrant-client` (1.20.0) was added to the main dependencies. Moving to the server needs no data migration: the server collection is built from the same cached embeddings.
 
 ## 7. Reproduce
 
 ```bash
+docker compose up -d qdrant                      # dashboard: http://localhost:6333/dashboard
 uv run python scripts/setup_qdrant.py
-uv run python scripts/setup_qdrant.py --recreate               # drop and rebuild
-uv run python scripts/setup_qdrant.py --url http://localhost:6333   # server mode, not tested here
+uv run python scripts/setup_qdrant.py --recreate  # drop and rebuild
+uv run python scripts/setup_qdrant.py --local     # on-disk mode in data/qdrant/
+docker compose stop qdrant
 ```
-
-Server mode was not run in this task because Docker was not running.
