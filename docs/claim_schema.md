@@ -36,8 +36,9 @@ resolution are Task 5.6; `null` candidates need review before acceptance.
 `evidence` has exact `text`, `start`, and `end`. It should cover the words
 stating the relationship, including a local pronoun if needed. An optional
 `attribution` span records source wording that qualifies or attributes an
-account (for example, “some say”). Attributed or alternative claims require
-manual review until Task 5.8 formalizes their provenance and conflict handling.
+account (for example, “some say”). Task 5.8 retains that span in the reviewed
+claim's provenance and requires manual confirmation of what it qualifies;
+see `docs/claim_provenance.md`.
 Negated, merely hypothetical, or unsupported relationships are omitted.
 
 All offsets are **zero-based, end-exclusive Python `str` indices** into the

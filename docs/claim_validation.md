@@ -36,7 +36,8 @@ states the relationship, `PARENT_OF` has the correct direction, a local
 pronoun is unambiguous, the attribution qualifies the right statement, and
 the account is explicit rather than inferred. The validator signals this
 with `semantic_evidence_review_required`; it never calls such a claim
-`accepted`. Task 5.8 will define durable review and provenance states.
+`accepted`. Task 5.8 defines the reviewed assertion and account-link contract
+in `docs/claim_provenance.md`; it does not retroactively accept pilot output.
 
 ## Offset suggestions are separate from validation
 

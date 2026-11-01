@@ -39,8 +39,9 @@ the pipeline must verify both against the passage it supplied. Matching the
 JSON Schema is only a syntactic gate. Before accepting a candidate, Task 5.7
 must check exact span round-trips, predicate direction, figure identity and
 type, duplicate relations, and whether the evidence truly states the claim.
-Attributed or alternative accounts need review until Task 5.8 defines their
-full provenance handling. No inference is accepted as an extracted claim.
+Attributed or alternative accounts need human review. Task 5.8 retains their
+exact attribution and separate source assertions; see
+`docs/claim_provenance.md`. No inference is accepted as an extracted claim.
 
 Task 5.5 tested this exact prompt on ten passages. The results and manual
 review are in `docs/extraction_pilot.md`. The prompt found many relationships
