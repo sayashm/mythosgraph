@@ -43,12 +43,15 @@ def reconcile_transaction(tx, graph):
             )
             if existing:
                 props = existing[0]["props"]
-                if props.get(OWNER) is not True:
+                if props.get(OWNER) is not True and not (
+                    label == "Source" and props.get("catalog_loaded") is True
+                ):
                     raise ValueError(f"Unmanaged identity collision: {label}")
                 immutable = {
                     k: v
                     for k, v in props.items()
-                    if k not in (OWNER, REVISION) and not k.startswith("review_")
+                    if k not in (OWNER, REVISION)
+                    and not k.startswith(("review_", "catalog_"))
                 }
                 expected = {
                     k: v
@@ -57,8 +60,11 @@ def reconcile_transaction(tx, graph):
                 }
                 if immutable != expected:
                     raise ValueError(f"Existing evidence revision differs: {label}")
+        assignment = (
+            "n += row.properties" if label == "Source" else "n = row.properties"
+        )
         tx.run(
-            f"UNWIND $rows AS row MERGE (n:{label} {{{key}: row.id}}) SET n = row.properties, n.{OWNER} = true, n.{REVISION} = $snapshot",
+            f"UNWIND $rows AS row MERGE (n:{label} {{{key}: row.id}}) SET {assignment}, n.{OWNER} = true, n.{REVISION} = $snapshot",
             rows=graph["nodes"][label],
             snapshot=snapshot,
         ).consume()
@@ -69,6 +75,10 @@ def reconcile_transaction(tx, graph):
     if unsafe:
         raise ValueError("Managed node has unmanaged relationships")
     tx.run(f"MATCH ()-[r]->() WHERE r.{OWNER} = true DELETE r").consume()
+    tx.run(
+        f"MATCH (n:Source) WHERE n.catalog_loaded = true AND n.{OWNER} = true AND n.{REVISION} <> $snapshot REMOVE n.{OWNER}, n.{REVISION}",
+        snapshot=snapshot,
+    ).consume()
     for label in IDENTITIES:
         tx.run(
             f"MATCH (n:{label}) WHERE n.{OWNER} = true AND n.{REVISION} <> $snapshot DETACH DELETE n",
@@ -91,7 +101,12 @@ def reconcile_transaction(tx, graph):
         ]
         expected = {row["id"]: row["properties"] for row in graph["nodes"][label]}
         cleaned = [
-            {k: v for k, v in p.items() if k not in (OWNER, REVISION)} for p in actual
+            {
+                k: v
+                for k, v in p.items()
+                if k not in (OWNER, REVISION) and not k.startswith("catalog_")
+            }
+            for p in actual
         ]
         if len(cleaned) != len(expected) or {p[key]: p for p in cleaned} != expected:
             raise ValueError(f"Node reconciliation failed: {label}")
