@@ -128,6 +128,22 @@ def document_encoder(
     return encode
 
 
+def query_encoder(model: Any, config: EmbeddingConfig) -> Encoder:
+    """Encode search queries the same way as documents, with the query prompt."""
+
+    def encode(texts: Sequence[str]) -> np.ndarray:
+        vectors = model.encode(
+            list(texts),
+            prompt=config.model.query_prompt,
+            prompt_name=config.model.query_prompt_name,
+            normalize_embeddings=False,
+            convert_to_numpy=True,
+        ).astype(np.float32)
+        return normalize_rows(vectors) if config.normalize else vectors
+
+    return encode
+
+
 def build_corpus_embeddings(
     project_root: Path,
     config: EmbeddingConfig,
