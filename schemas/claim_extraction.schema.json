@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MythosGraph passage claim extraction candidate",
+  "description": "Syntactic contract for explicit family-relationship candidates from one canonical passage. Semantic evidence checks and entity resolution happen separately.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "passage_id",
+    "passage_text_sha256",
+    "claims"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "passage_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+:.+$",
+      "description": "Existing canonical Passage.passage_id; never a chunk ID."
+    },
+    "passage_text_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the canonical Passage.text encoded as UTF-8."
+    },
+    "claims": {
+      "type": "array",
+      "description": "Zero or more explicit relationship candidates in this passage.",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    }
+  },
+  "$defs": {
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "start", "end"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Exact substring of canonical Passage.text."
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Inclusive Python str index in canonical Passage.text."
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Exclusive Python str index in canonical Passage.text."
+        }
+      }
+    },
+    "mention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "start", "end", "entity_type"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Exact name substring of canonical Passage.text."
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "entity_type": {
+          "enum": [
+            "Deity",
+            "Titan",
+            "Hero",
+            "MythologicalBeing",
+            "Person",
+            null
+          ],
+          "description": "Null means unresolved; an accepted claim later requires a reviewed figure type."
+        }
+      },
+      "description": "A named figure mention anchored in the canonical passage."
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "predicate", "object", "evidence", "basis"],
+      "properties": {
+        "subject": {
+          "$ref": "#/$defs/mention"
+        },
+        "predicate": {
+          "enum": ["PARENT_OF", "SIBLING_OF", "SPOUSE_OF"]
+        },
+        "object": {
+          "$ref": "#/$defs/mention"
+        },
+        "evidence": {
+          "$ref": "#/$defs/span",
+          "description": "Exact supporting words in the same canonical passage."
+        },
+        "basis": {
+          "const": "explicit"
+        },
+        "attribution": {
+          "$ref": "#/$defs/span",
+          "description": "Optional source wording such as 'some say' that attributes or qualifies the account."
+        }
+      }
+    }
+  }
+}
