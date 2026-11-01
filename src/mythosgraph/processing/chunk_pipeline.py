@@ -141,6 +141,16 @@ def _load_chunks(file_path: Path) -> list[ChunkRecord]:
     return cast(list[ChunkRecord], payload)
 
 
+def load_corpus_chunks(project_root: Path) -> list[ChunkRecord]:
+    """Load the official chunks in manifest order; run the audit first."""
+    manifest = json.loads((project_root / MANIFEST_PATH).read_text(encoding="utf-8"))
+    return [
+        chunk
+        for output in manifest["outputs"]
+        for chunk in _load_chunks(project_root / output["path"])
+    ]
+
+
 def audit_chunk_corpus(project_root: Path) -> dict[str, Any]:
     """Re-check the official chunks against their inputs and quality gates."""
     manifest_path = project_root / MANIFEST_PATH
