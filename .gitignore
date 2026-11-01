@@ -54,6 +54,7 @@ data/embeddings/
 # ==========================================
 qdrant_storage/
 data/qdrant/
+data/index/
 neo4j/data/
 neo4j/logs/
 neo4j/plugins/
