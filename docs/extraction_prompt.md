@@ -42,7 +42,7 @@ type, duplicate relations, and whether the evidence truly states the claim.
 Attributed or alternative accounts need review until Task 5.8 defines their
 full provenance handling. No inference is accepted as an extracted claim.
 
-Task 5.5 will test this prompt on ten passages and record omissions, unsupported
-claims, offset errors, attribution errors, latency, and cost. The prompt has
-not yet been evaluated against a model; local tests cover deterministic input
-construction only.
+Task 5.5 tested this exact prompt on ten passages. The results and manual
+review are in `docs/extraction_pilot.md`. The prompt found many relationships
+but the model's offsets failed the exact-span gate, so no candidate was
+accepted from that pilot.
