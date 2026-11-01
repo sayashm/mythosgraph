@@ -1,5 +1,7 @@
 # MythosGraph Ingestion Error Matrix
 
+> **به روزرسانی (Task 3.5، 2026-11-01):** پس از اصلاح جداسازی پاورقی Frazer PDF، شمار passageها 2756 است (PDF برابر 942). ارقام فعلی در `docs/pdf_footnote_fix.md`.
+
 **آخرین اجرای محلی:** 2026-10-31 (Europe/Brussels)
 
 **دامنه:** parserهای TEI XML، PDF و TXT، validator مشترک خروجی و sample review شش منبع canonical.

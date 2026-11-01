@@ -81,6 +81,13 @@ def _weighted_font_size(block: dict) -> tuple[float, int]:
 
 
 def _font_based_footnote_boundary(page: pymupdf.Page) -> float | None:
+    """Top of the first smaller-font block below the first body-size block.
+
+    The body size is the largest size among paragraph-sized blocks under the
+    running header. Footnotes can start high on a short page (Frazer page
+    293 starts its notes at 29% of the page), so no fixed vertical floor is
+    used; footnotes only have to come after body text.
+    """
     page_height = page.rect.height
     measurements: list[tuple[float, float, int]] = []
 
@@ -93,31 +100,28 @@ def _font_based_footnote_boundary(page: pymupdf.Page) -> float | None:
         if character_count:
             measurements.append((block["bbox"][1], font_size, character_count))
 
-    body_measurements = [
+    below_header = [
         measurement
         for measurement in measurements
-        if page_height * 0.08 <= measurement[0] < page_height * 0.50
-        and measurement[2] >= 20
+        if measurement[0] >= page_height * 0.08
+    ]
+    # Prefer paragraph-sized blocks, so a short heading in a larger font
+    # (Heumann's back matter) is not taken as the body size.
+    content = [m for m in below_header if m[2] >= 50] or [
+        m for m in below_header if m[2] >= 20
     ]
 
-    if not body_measurements:
+    if not content:
         return None
 
-    body_characters = sum(
-        character_count for _, _, character_count in body_measurements
+    body_font_size = max(font_size for _, font_size, _ in content)
+    first_body_y0 = min(
+        y0 for y0, font_size, _ in content if font_size >= body_font_size * 0.95
     )
-    body_font_size = (
-        sum(
-            font_size * character_count
-            for _, font_size, character_count in body_measurements
-        )
-        / body_characters
-    )
-
     candidates = [
         y0
         for y0, font_size, character_count in measurements
-        if y0 >= page_height * 0.45
+        if y0 > first_body_y0
         and character_count >= 10
         and font_size <= body_font_size * 0.87
     ]

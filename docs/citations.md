@@ -51,6 +51,8 @@ Being able to check citations turned up a second wrong-support error. For "What 
 
 ## 4. Known data issue: Frazer PDF footnotes labelled as body
 
+> **Fixed in Task 3.5:** note-like body chunks fell from 116 to 14, and citations for all 2138 chunks still resolve. See `docs/pdf_footnote_fix.md`. The text below describes the issue as it was found.
+
 In the Frazer Library PDF, about 116 of 414 **body** chunks look like Frazer's footnotes. The heuristic counted chunks with four or more classical-reference patterns such as `See`, `Schol.`, `Pausanias,`, `ii. 4`, `p. 387`; three of four random samples were plain footnotes, and the fourth was a note retelling another author. Heumann's PDF has none.
 
 The cause is the Task 3.1 PDF cleaning: on many pages it did not split the footnote block from the body, so the notes stay inside the body passage (for example PDF page 293: the body passage ends with "See Athenaeus, xv. 11-13…").

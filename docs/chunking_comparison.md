@@ -1,5 +1,7 @@
 # MythosGraph Chunking Comparison
 
+> **Update (Task 3.5, 2026-11-01):** the Frazer PDF footnote fix changed the corpus counts after this run (2756 passages, 2138 chunks; Frazer PDF cleaned view 388 passages). See `docs/pdf_footnote_fix.md` for the current figures.
+
 **Task:** 3.2 - compare fixed-size, recursive, and section-aware chunking
 
 **Chunk schema version:** 0.1 (experimental; finalized in Task 3.3)

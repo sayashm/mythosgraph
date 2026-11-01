@@ -127,3 +127,55 @@ def test_ingest_pdf_rejects_non_pdf_source(tmp_path: Path):
 
     with pytest.raises(ValueError, match="Expected a PDF source"):
         ingest_pdf(pdf_path, source)
+
+
+def test_footnotes_that_start_high_on_a_short_page_are_split(tmp_path: Path):
+    """Frazer page 293: one short body paragraph, then notes from 29% down."""
+    pdf_path = tmp_path / "short_body.pdf"
+
+    with pymupdf.open() as document:
+        page = document.new_page()
+        page.insert_text((54, 42), "THE LIBRARY", fontsize=9)
+        page.insert_text(
+            (54, 90), "And passing by Arabia he slew Emathion, son of", fontsize=9
+        )
+        page.insert_text(
+            (54, 102), "Tithonus, and journeying through Libya he came.", fontsize=9
+        )
+        page.insert_text(
+            (54, 240), "1 See Pindar, Olymp. iii. 11 sqq.; Pausanias, v. 7.", fontsize=7
+        )
+        page.insert_text(
+            (54, 252), "2 Compare Diodorus Siculus, iv. 27. 1 sq.", fontsize=7
+        )
+        document.save(pdf_path)
+
+    page = extract_pdf_pages(pdf_path).pages[0]
+
+    assert "Emathion" in page.text and "Pindar" not in page.text
+    assert page.footnotes.startswith("1 See Pindar")
+
+
+def test_a_large_short_heading_does_not_set_the_body_size(tmp_path: Path):
+    """Heumann's back matter: a big heading above normal-size paragraphs."""
+    pdf_path = tmp_path / "heading.pdf"
+
+    with pymupdf.open() as document:
+        page = document.new_page()
+        page.insert_text((54, 90), "Study Questions for the Poem", fontsize=16)
+        page.insert_text(
+            (54, 130),
+            "1. Who are the Muses? Why does the poet invoke them first?",
+            fontsize=10,
+        )
+        page.insert_text(
+            (54, 150),
+            "2. Why do the Muses insult the poet before giving him a gift?",
+            fontsize=10,
+        )
+        document.save(pdf_path)
+
+    page = extract_pdf_pages(pdf_path).pages[0]
+
+    assert "Who are the Muses" in page.text
+    assert page.footnotes == ""

@@ -1,5 +1,7 @@
 # MythosGraph Qdrant Collection
 
+> **Update (Task 3.5, 2026-11-01):** the Frazer PDF footnote fix changed the corpus counts after this run (2756 passages, 2138 chunks; Frazer PDF cleaned view 388 passages). See `docs/pdf_footnote_fix.md` for the current figures.
+
 **Task:** 4.3 - set up Qdrant and a collection with a documented distance metric
 
 **Verified locally:** 2026-11-01 (Europe/Brussels)
