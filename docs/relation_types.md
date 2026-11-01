@@ -85,5 +85,6 @@ as extracted predicates, require `basis = explicit` and canonical passage
 evidence for accepted extracted claims, and reserve a distinct future shape
 for derived relations with premise IDs. Do not accept `CHILD_OF`,
 `DESCENDANT_OF`, `GRANDPARENT_OF`, or unsupported family roles as stored
-extracted predicates. Task 5.7 will validate direction, endpoint types,
-duplicate normalized pairs, and evidence spans.
+extracted predicates. Task 5.7 validates endpoint types, normalized-pair
+duplicates, and exact evidence spans; predicate direction remains a required
+semantic review (see `docs/claim_validation.md`).

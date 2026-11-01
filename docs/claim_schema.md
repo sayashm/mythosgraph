@@ -56,9 +56,11 @@ nonblank span text, nonnegative offsets, SHA-256 syntax, and rejects unknown
 fields. It cannot prove that an offset is in bounds, an `end` exceeds its
 `start`, a text/hash matches the canonical passage, a name identifies the
 correct figure, or that the evidence actually supports the direction and
-predicate. Task 5.7 must make those checks against the audited passage corpus
-before a candidate is accepted. The passage ID must resolve through the
-canonical records; a matching-looking prefix is insufficient.
+predicate. Task 5.7 now makes the mechanical checks against the audited
+passage corpus (see `docs/claim_validation.md`). A candidate that passes them
+still requires semantic evidence review before acceptance. The passage ID
+must resolve through the canonical records; a matching-looking prefix is
+insufficient.
 
 `passage_id` and `passage_text_sha256` are pipeline-owned provenance fields.
 The extractor can propose `claims`, but the pipeline must bind them to the

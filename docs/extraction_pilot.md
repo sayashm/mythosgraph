@@ -95,8 +95,9 @@ filename/null/file bytes, is
 The tracked pilot manifest SHA-256 is
 `d6306efb74d120f9ba3554d1e1ff7925eeb7f45818efdebaeee58046ed5968a4`.
 
-The next engineering gate is deterministic anchoring of exact quoted spans
-against canonical passage text, followed by semantic review of direction and
-attribution. Task 5.6 can resolve aliases, while Task 5.7 should reject any
-candidate whose offset, source hash, or relation evidence fails validation.
-The current pilot outputs must not be imported into Neo4j.
+Task 5.7 now checks source hashes, exact quoted spans, entity identities and
+types, and same-passage duplicates. Its separate offset suggestions can place
+21 of 25 pilot claims' quotes, but only seven suggested copies pass the
+mechanical gate; all seven still require semantic review. See
+`docs/claim_validation.md` for the audit and reproducible command. The pilot
+outputs have not been imported into Neo4j.
