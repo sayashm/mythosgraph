@@ -90,9 +90,9 @@ Evaluation will focus on answer correctness, retrieval quality, citation accurac
 
 🚧 Project Status
 
-Current Phase: Phase 4, Vector RAG — Task 4.1 (embedding benchmark) done; next: Task 4.2
+Current Phase: Phase 4, Vector RAG — Task 4.2 (batch embedding) done; next: Task 4.3
 
-The six canonical local sources pass the shared ingestion audit. The two PDFs also have a separate citation-preserving cleaned view with every exclusion recorded; three chunking strategies were compared on that corpus, and section-aware chunking was selected (see `docs/chunking_comparison.md`). The official corpus has 2131 citation-safe chunks; each one maps back to its passages through character offsets and passes a reproducible quality gate (see `docs/chunk_corpus.md`). Three cached embedding models and a BM25 baseline were benchmarked on 45 hand-labelled questions on the M1/8GB laptop; `google/embeddinggemma-2` was selected (MRR@10 0.744 vs 0.536 for BM25, see `docs/embedding_benchmark.md`).
+The six canonical local sources pass the shared ingestion audit. The two PDFs also have a separate citation-preserving cleaned view with every exclusion recorded; three chunking strategies were compared on that corpus, and section-aware chunking was selected (see `docs/chunking_comparison.md`). The official corpus has 2131 citation-safe chunks; each one maps back to its passages through character offsets and passes a reproducible quality gate (see `docs/chunk_corpus.md`). Three cached embedding models and a BM25 baseline were benchmarked on 45 hand-labelled questions on the M1/8GB laptop; `google/embeddinggemma-2` was selected (MRR@10 0.744 vs 0.536 for BM25, see `docs/embedding_benchmark.md`). All 2131 chunks are embedded with it into a validated, cached float32 matrix keyed by text hash, model revision and config (see `docs/embedding_corpus.md`).
 
 📄 License
 

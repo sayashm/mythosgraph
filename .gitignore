@@ -47,6 +47,7 @@ data/raw/
 data/processed/
 data/chunks/
 data/benchmarks/
+data/embeddings/
 
 # ==========================================
 # Vector & Graph Database Storage

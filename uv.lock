@@ -327,16 +327,14 @@ name = "mythosgraph"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "pillow" },
     { name = "pymupdf" },
     { name = "python-dotenv" },
     { name = "sentence-transformers" },
+    { name = "torchvision" },
 ]
 
 [package.dev-dependencies]
-benchmark = [
-    { name = "pillow" },
-    { name = "torchvision" },
-]
 dev = [
     { name = "pytest" },
     { name = "ruff" },
@@ -344,16 +342,14 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "pillow", specifier = ">=13.0.0" },
     { name = "pymupdf", specifier = ">=2.0" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "sentence-transformers", specifier = ">=6.2" },
+    { name = "torchvision", specifier = ">=0.29.2" },
 ]
 
 [package.metadata.requires-dev]
-benchmark = [
-    { name = "pillow", specifier = ">=13.0.0" },
-    { name = "torchvision", specifier = ">=0.29.2" },
-]
 dev = [
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.3" },

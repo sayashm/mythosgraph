@@ -39,7 +39,6 @@ CANDIDATES = {
             revision="f9972ac22e696a105c482202646979e33e4b5a1e",
             query_prompt_name="query",
             document_prompt_name="document",
-            extra_dependency_group="benchmark",
         ),
         EmbeddingModelSpec(
             key="qwen3-embedding-0.6b",

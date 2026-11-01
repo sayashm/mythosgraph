@@ -1,9 +1,9 @@
 """Task 4.1 embedding benchmark.
 
 Each model/device pair runs in its own process so peak memory is per model.
-EmbeddingGemma needs the optional dependency group:
+Run it offline from the local Hugging Face cache:
 
-    HF_HUB_OFFLINE=1 uv run --group benchmark python scripts/benchmark_embeddings.py
+    HF_HUB_OFFLINE=1 uv run python scripts/benchmark_embeddings.py
 """
 
 import argparse

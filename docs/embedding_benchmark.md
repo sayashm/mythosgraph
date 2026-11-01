@@ -19,7 +19,7 @@ Reasons:
 
 Costs we accept:
 
-- EmbeddingGemma-2 is multimodal. Loading it needs `pillow` and `torchvision`, kept for now in the optional `benchmark` dependency group. Task 4.2 must move them to the main dependencies if it adopts this model.
+- EmbeddingGemma-2 is multimodal. Loading it needs `pillow` and `torchvision`. They were an optional `benchmark` group during Task 4.1; Task 4.2 moved them to the main dependencies.
 - At batch size 32 it ran out of MPS memory (`kIOGPUCommandBufferCallbackErrorOutOfMemory`). At batch size 8 the MPS driver held about 5.4 GB. Embedding should therefore run alone, not while Qdrant, Neo4j or a browser-heavy session is using memory.
 
 ## 2. Setup
@@ -113,8 +113,8 @@ EmbeddingGemma is clearly better than BM25 and bge-small. Against Qwen3 the inte
 ## 7. Reproduce
 
 ```bash
-HF_HUB_OFFLINE=1 uv run --group benchmark python scripts/benchmark_embeddings.py --models bge-small-en-v1.5 --devices mps cpu
-HF_HUB_OFFLINE=1 uv run --group benchmark python scripts/benchmark_embeddings.py --models embeddinggemma-2 qwen3-embedding-0.6b --batch-size 8
+HF_HUB_OFFLINE=1 uv run python scripts/benchmark_embeddings.py --models bge-small-en-v1.5 --devices mps cpu
+HF_HUB_OFFLINE=1 uv run python scripts/benchmark_embeddings.py --models embeddinggemma-2 qwen3-embedding-0.6b --batch-size 8
 uv run python scripts/benchmark_embeddings.py --models   # rebuild the report from saved runs
 ```
 
