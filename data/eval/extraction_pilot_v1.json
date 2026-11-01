@@ -1,0 +1,226 @@
+{
+  "pilot_version": "1.0",
+  "selection": "Purposeful ten-passage set annotated manually before model output; body passages from three TEI sources, including direct relations and abstention cases.",
+  "annotator": "Codex (single annotator; independent second review pending)",
+  "passages": [
+    {
+      "passage_id": "hesiod_theogony_perseus_xml:950",
+      "reference": "Theogony line 950",
+      "passage_text_sha256": "9407ef9ca0b3735acf6c10b8ba23ffe27c51c0e3f39b5030042f1792df05d8f5",
+      "purpose": "Heracles spelling, direct parentage, and marriage",
+      "expected_claims": [
+        {
+          "subject": "Alcmena",
+          "predicate": "PARENT_OF",
+          "object": "Heracles",
+          "attribution": null
+        },
+        {
+          "subject": "Zeus",
+          "predicate": "PARENT_OF",
+          "object": "Hebe",
+          "attribution": null
+        },
+        {
+          "subject": "Hera",
+          "predicate": "PARENT_OF",
+          "object": "Hebe",
+          "attribution": null
+        },
+        {
+          "subject": "Heracles",
+          "predicate": "SPOUSE_OF",
+          "object": "Hebe",
+          "attribution": null
+        }
+      ],
+      "review_notes": "Do not add Zeus as Heracles’s father from outside knowledge."
+    },
+    {
+      "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:2.7.5",
+      "reference": "Library 2.7.5",
+      "passage_text_sha256": "6835c94173e2719f40acb84719edfa74d2746e914cd165f46d3b568ceaf8c241",
+      "purpose": "Hercules spelling; wooing versus marriage",
+      "expected_claims": [
+        {
+          "subject": "Oeneus",
+          "predicate": "PARENT_OF",
+          "object": "Deianira",
+          "attribution": null
+        },
+        {
+          "subject": "Hercules",
+          "predicate": "SPOUSE_OF",
+          "object": "Deianira",
+          "attribution": null
+        },
+        {
+          "subject": "Haemonius",
+          "predicate": "PARENT_OF",
+          "object": "Amalthea",
+          "attribution": null
+        }
+      ],
+      "review_notes": "Wooing alone is not a marriage claim; the passage later states a marriage."
+    },
+    {
+      "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.3.5",
+      "reference": "Library 1.3.5",
+      "passage_text_sha256": "4b45e0bb862cae491d6848700fd5c77cf33fa0915e1daf6090d71a7282569f57",
+      "purpose": "Alternative Hephaestus parentage attributed to Homer",
+      "expected_claims": [
+        {
+          "subject": "Hera",
+          "predicate": "PARENT_OF",
+          "object": "Hephaestus",
+          "attribution": null
+        },
+        {
+          "subject": "Zeus",
+          "predicate": "PARENT_OF",
+          "object": "Hephaestus",
+          "attribution": "according to Homer"
+        }
+      ],
+      "review_notes": "Retain the Homer attribution on the Zeus claim; do not collapse the accounts."
+    },
+    {
+      "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.1.6",
+      "reference": "Library 1.1.6",
+      "passage_text_sha256": "6e53f96ed28556ddab32e4c1f62a6329567ca09c49d739197b590feb4efb7a44",
+      "purpose": "Birth versus nursing",
+      "expected_claims": [
+        {
+          "subject": "Rhea",
+          "predicate": "PARENT_OF",
+          "object": "Zeus",
+          "attribution": null
+        },
+        {
+          "subject": "Melisseus",
+          "predicate": "PARENT_OF",
+          "object": "Adrastia",
+          "attribution": null
+        },
+        {
+          "subject": "Melisseus",
+          "predicate": "PARENT_OF",
+          "object": "Ida",
+          "attribution": null
+        }
+      ],
+      "review_notes": "Curetes, Adrastia, and Ida nursing Zeus does not establish parentage."
+    },
+    {
+      "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.9.8",
+      "reference": "Library 1.9.8",
+      "passage_text_sha256": "138200e876c7839c36c041cd20b29e059693bbb9db56c4bf13987eaec1459712",
+      "purpose": "Named sibling, birth, and rearing/stepmother traps",
+      "expected_claims": [
+        {
+          "subject": "Salmoneus",
+          "predicate": "PARENT_OF",
+          "object": "Tyro",
+          "attribution": null
+        },
+        {
+          "subject": "Alcidice",
+          "predicate": "PARENT_OF",
+          "object": "Tyro",
+          "attribution": null
+        },
+        {
+          "subject": "Cretheus",
+          "predicate": "SIBLING_OF",
+          "object": "Salmoneus",
+          "attribution": null
+        },
+        {
+          "subject": "Tyro",
+          "predicate": "PARENT_OF",
+          "object": "Pelias",
+          "attribution": null
+        },
+        {
+          "subject": "Tyro",
+          "predicate": "PARENT_OF",
+          "object": "Neleus",
+          "attribution": null
+        }
+      ],
+      "review_notes": "Poseidon’s paternity is implied by a liaison, not directly named; Cretheus reared Tyro; Sidero is a stepmother."
+    },
+    {
+      "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.1.1",
+      "reference": "Library 1.1.1",
+      "passage_text_sha256": "4d25149fbee76927ef1095996959f1ec20c443091692891953fa74c262582c08",
+      "purpose": "Sky/Earth marriage and directly named offspring",
+      "expected_claims": [
+        {
+          "subject": "Sky",
+          "predicate": "SPOUSE_OF",
+          "object": "Earth",
+          "attribution": null
+        },
+        {
+          "subject": "Sky",
+          "predicate": "PARENT_OF",
+          "object": "Briareus",
+          "attribution": null
+        },
+        {
+          "subject": "Sky",
+          "predicate": "PARENT_OF",
+          "object": "Gyes",
+          "attribution": null
+        },
+        {
+          "subject": "Sky",
+          "predicate": "PARENT_OF",
+          "object": "Cottus",
+          "attribution": null
+        }
+      ],
+      "review_notes": "Earth as mother is not directly asserted in this passage; do not infer parenthood from marriage."
+    },
+    {
+      "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:6.28",
+      "reference": "Epitome 6.28",
+      "passage_text_sha256": "da0bea5685018b3259968fc91dce03dbf634f33f97bb2f6cb2c879b9ac3d8ba0",
+      "purpose": "Marriage with unnamed antecedent and alternative spouse",
+      "expected_claims": [
+        {
+          "subject": "Electra",
+          "predicate": "SPOUSE_OF",
+          "object": "Pylades",
+          "attribution": null
+        }
+      ],
+      "review_notes": "The unnamed he has no named antecedent in this passage, so omit his sibling, marriage, and child claims."
+    },
+    {
+      "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:7.28",
+      "reference": "Epitome 7.28",
+      "passage_text_sha256": "27947a4d08d0d18ca59e56c4b8c0f3580441121189834b3d0ac4b082ad151828",
+      "purpose": "Cerberus as a person in a name list",
+      "expected_claims": [],
+      "review_notes": "No family relation is stated; do not merge this Cerberus with the hound."
+    },
+    {
+      "passage_id": "hesiod_theogony_perseus_xml:310",
+      "reference": "Theogony line 310",
+      "passage_text_sha256": "545fa68519de31ebdc7ab6c4054000f02fad04891d818e36260d02dc05ad0eec",
+      "purpose": "Cerberus as hound; unnamed mother and nursing",
+      "expected_claims": [],
+      "review_notes": "The mother is only she, with no named antecedent in this passage; Hera nourished Hydra but is not stated as its parent."
+    },
+    {
+      "passage_id": "hesiod_theogony_perseus_xml:1",
+      "reference": "Theogony line 1",
+      "passage_text_sha256": "f2079ee8a8bfd6fa7bda15da69b599ea380c5fb7006a8e89a3732ab161d9522e",
+      "purpose": "Named Cronos but unnamed son",
+      "expected_claims": [],
+      "review_notes": "The son of Cronos is unnamed in this passage; outside knowledge cannot supply a subject/object mention."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.9.1",
+  "passage_text_sha256": "ac7558b1979e714393838117caddc019b4382157b185e82a9f6de76465bb87c9",
+  "claims": [
+    {
+      "subject": {
+        "text": "Athamas",
+        "start": 23,
+        "end": 30,
+        "entity_type": null
+      },
+      "predicate": "PARENT_OF",
+      "object": {
+        "text": "Phrixus",
+        "start": 66,
+        "end": 73,
+        "entity_type": null
+      },
+      "evidence": {
+        "text": "Athamas ruled over Boeotia and begat a son Phrixus",
+        "start": 23,
+        "end": 73
+      },
+      "basis": "explicit"
+    },
+    {
+      "subject": {
+        "text": "Athamas",
+        "start": 23,
+        "end": 30,
+        "entity_type": null
+      },
+      "predicate": "SPOUSE_OF",
+      "object": {
+        "text": "Ino",
+        "start": 137,
+        "end": 140,
+        "entity_type": null
+      },
+      "evidence": {
+        "text": "he married a second wife, Ino",
+        "start": 111,
+        "end": 140
+      },
+      "basis": "explicit"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "claims"],
+  "properties": {
+    "schema_version": {"enum": ["2.0"]},
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["subject", "predicate", "object", "evidence", "basis", "attribution"],
+        "properties": {
+          "subject": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "entity_type"],
+            "properties": {
+              "text": {"type": "string"},
+              "entity_type": {
+                "enum": ["Deity", "Titan", "Hero", "MythologicalBeing", "Person", null]
+              }
+            }
+          },
+          "predicate": {"enum": ["PARENT_OF", "SIBLING_OF", "SPOUSE_OF"]},
+          "object": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "entity_type"],
+            "properties": {
+              "text": {"type": "string"},
+              "entity_type": {
+                "enum": ["Deity", "Titan", "Hero", "MythologicalBeing", "Person", null]
+              }
+            }
+          },
+          "evidence": {"type": "string"},
+          "basis": {"enum": ["explicit"]},
+          "attribution": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}
