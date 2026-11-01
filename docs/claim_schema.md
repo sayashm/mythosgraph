@@ -73,3 +73,8 @@ resolution; the model does not mint them.
 For a reproducible schema check, validate both the schema itself and the
 example with a Draft 2020-12 validator. Semantic checks remain a separate
 gate.
+
+**Follow-up after Task 5.8:** This v1 schema remains the pipeline candidate
+contract. Future model output uses the quote-only v2 schema; code supplies
+offsets and provenance before the v1 validator runs. See
+`docs/quote_extraction_v2.md`.

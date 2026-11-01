@@ -47,3 +47,8 @@ Task 5.5 tested this exact prompt on ten passages. The results and manual
 review are in `docs/extraction_pilot.md`. The prompt found many relationships
 but the model's offsets failed the exact-span gate, so no candidate was
 accepted from that pilot.
+
+**Follow-up after Task 5.8:** Prompt `2.0` in `quote_prompt.py` asks for exact
+quotes without offsets. `quote_pipeline.py` anchors them in code and uses a
+strict, required-nullable model schema. See `docs/quote_extraction_v2.md`.
+This v1 prompt and its pilot runner remain unchanged for reproduction.

@@ -101,3 +101,8 @@ types, and same-passage duplicates. Its separate offset suggestions can place
 mechanical gate; all seven still require semantic review. See
 `docs/claim_validation.md` for the audit and reproducible command. The pilot
 outputs have not been imported into Neo4j.
+
+**Follow-up after Task 5.8:** The future extraction path uses exact quotes and
+code-derived offsets with a strict model schema. The saved pilot and its
+reproduction commands above remain v1. See `docs/quote_extraction_v2.md` for
+the offline check on these same saved quotes.
