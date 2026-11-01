@@ -16,31 +16,18 @@ import json
 import textwrap
 from pathlib import Path
 
-from mythosgraph.embeddings.store import (
-    DEFAULT_CONFIG,
-    load_corpus_embeddings,
-    load_sentence_transformer,
-    query_encoder,
-)
 from mythosgraph.generation.answer import (
     DEFAULT_CONTEXT_CHUNKS,
     INSTRUCTIONS,
     OpenAIClient,
-    answer_question,
     append_answer_log,
     build_prompt,
     select_context,
 )
-from mythosgraph.generation.citations import add_citations, load_passages, load_sources
-from mythosgraph.retrieval.qdrant_store import (
-    DEFAULT_QDRANT_URL,
-    collection_spec,
-    open_client,
-)
-from mythosgraph.retrieval.search import semantic_search
+from mythosgraph.generation.pipeline import GroundedAnswerer
+from mythosgraph.retrieval.qdrant_store import DEFAULT_QDRANT_URL
 
 ROOT = Path(__file__).resolve().parents[1]
-CANDIDATES = 20
 
 
 def main() -> None:
@@ -65,47 +52,27 @@ def main() -> None:
     if not args.dry_run and not args.model:
         parser.error("--model is required unless --dry-run")
 
-    chunks, _, manifest = load_corpus_embeddings(ROOT, DEFAULT_CONFIG)
-    model = load_sentence_transformer(DEFAULT_CONFIG, args.device)
-    vector = query_encoder(model, DEFAULT_CONFIG)([args.question])[0]
-    client = open_client(ROOT, args.url)
+    answerer = GroundedAnswerer(ROOT, args.url, args.device)
 
     try:
-        # Task 4.5: body chunks retrieve better than notes for these questions.
-        results = semantic_search(
-            client,
-            collection_spec(DEFAULT_CONFIG, manifest["dimension"]),
-            {chunk["chunk_id"]: chunk for chunk in chunks},
-            vector,
-            top_k=CANDIDATES,
-            content_kinds=["body"],
+        if args.dry_run:
+            context = select_context(answerer.retrieve(args.question), args.context)
+            print(INSTRUCTIONS)
+            print(build_prompt(args.question, context))
+            return
+
+        from dotenv import load_dotenv
+
+        load_dotenv(ROOT / ".env")  # loads the key into this process only
+        record = answerer.answer(
+            args.question,
+            OpenAIClient(args.model),
+            args.context,
+            tuple(args.prices) if args.prices else None,
         )
     finally:
-        client.close()
+        answerer.close()
 
-    if args.dry_run:
-        context = select_context(results, args.context)
-        print(INSTRUCTIONS)
-        print(build_prompt(args.question, context))
-        return
-
-    from dotenv import load_dotenv
-
-    load_dotenv(ROOT / ".env")  # loads the key into this process only
-    record = answer_question(
-        args.question,
-        results,
-        OpenAIClient(args.model),
-        args.context,
-        tuple(args.prices) if args.prices else None,
-    )
-    chunks_by_id = {chunk["chunk_id"]: chunk for chunk in chunks}
-    used_sources = {
-        chunks_by_id[used["chunk_id"]]["source_id"] for used in record["used_chunks"]
-    }
-    add_citations(
-        record, chunks_by_id, load_passages(ROOT, used_sources), load_sources(ROOT)
-    )
     log_path = append_answer_log(ROOT, record)
 
     print(textwrap.fill(record["answer"], 100))

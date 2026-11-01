@@ -1,0 +1,198 @@
+{
+  "pilot_set_version": "1.0",
+  "description": "Task 4.8 answer pilot. Answerable questions have a short expected answer from the named work; partial questions have one part the sources answer and one they do not; out-of-scope questions are not answered anywhere in the corpus (checked by text search). Written by the coding agent; expected answers are review aids, not labels for automatic scoring.",
+  "questions": [
+    {
+      "question_id": "a01",
+      "category": "answerable",
+      "work": "Theogony",
+      "question": "Which beings came into existence first, according to Hesiod?",
+      "expected": "Chaos first, then Earth (Gaia), Tartarus and Eros.",
+      "where": "Theogony 116-122"
+    },
+    {
+      "question_id": "a02",
+      "category": "answerable",
+      "work": "Theogony",
+      "question": "How was Aphrodite born?",
+      "expected": "From the white foam that rose around the severed genitals of Uranus in the sea.",
+      "where": "Theogony 188-200"
+    },
+    {
+      "question_id": "a03",
+      "category": "answerable",
+      "work": "Theogony",
+      "question": "Why did Cronus castrate his father Uranus?",
+      "expected": "Uranus hid his children inside Earth; Earth made a sickle and asked her sons for help, and Cronus agreed and ambushed Uranus.",
+      "where": "Theogony 154-182"
+    },
+    {
+      "question_id": "a04",
+      "category": "answerable",
+      "work": "Theogony",
+      "question": "Who were the Hundred-Handed ones, and how did they help Zeus?",
+      "expected": "Cottus, Briareus (Obriareus) and Gyes; Zeus freed them and they fought the Titans, hurling rocks, until the Titans were bound in Tartarus.",
+      "where": "Theogony 617-735"
+    },
+    {
+      "question_id": "a05",
+      "category": "answerable",
+      "work": "Theogony",
+      "question": "Why did Zeus swallow Metis?",
+      "expected": "On the advice of Earth and Heaven, so that she would not bear a son who would take his kingship.",
+      "where": "Theogony 886-900"
+    },
+    {
+      "question_id": "a06",
+      "category": "answerable",
+      "work": "Theogony",
+      "question": "How did Zeus defeat Typhoeus?",
+      "expected": "He struck him with thunder and lightning, burned his heads and hurled him into Tartarus.",
+      "where": "Theogony 820-868"
+    },
+    {
+      "question_id": "a07",
+      "category": "answerable",
+      "work": "Library",
+      "question": "How did Perseus kill Medusa?",
+      "expected": "While the Gorgons slept, guided by Athena and looking at their reflection in a bronze shield, he beheaded Medusa.",
+      "where": "Library 2.4.2"
+    },
+    {
+      "question_id": "a08",
+      "category": "answerable",
+      "work": "Library",
+      "question": "How did Heracles kill the Lernaean hydra?",
+      "expected": "Clubbing the heads failed because two grew back; Iolaus burned the stumps with brands, and Heracles cut off the immortal head and buried it under a rock.",
+      "where": "Library 2.5.2"
+    },
+    {
+      "question_id": "a09",
+      "category": "answerable",
+      "work": "Library",
+      "question": "How did Heracles die?",
+      "expected": "Deianira sent him a tunic smeared with Nessus's blood (poisoned); it burned his skin, and he had himself burned on a pyre on Mount Oeta.",
+      "where": "Library 2.7.7"
+    },
+    {
+      "question_id": "a10",
+      "category": "answerable",
+      "work": "Library",
+      "question": "How did Cadmus found Thebes?",
+      "expected": "Following an oracle he followed a cow and founded the city where it lay down; he killed a dragon and sowed its teeth, from which armed men (the Sparti) sprang.",
+      "where": "Library 3.4.1"
+    },
+    {
+      "question_id": "a11",
+      "category": "answerable",
+      "work": "Library",
+      "question": "What happened to Actaeon?",
+      "expected": "He was turned into a stag by Artemis (after seeing her bathe, or for wooing Semele) and devoured by his own dogs.",
+      "where": "Library 3.4.4"
+    },
+    {
+      "question_id": "a12",
+      "category": "answerable",
+      "work": "Library",
+      "question": "How did Jason obtain the golden fleece?",
+      "expected": "With Medea's help (her drug against the fire-breathing bulls and advice about the sown men), and Medea lulled the guarding dragon so he could take the fleece.",
+      "where": "Library 1.9.23"
+    },
+    {
+      "question_id": "a13",
+      "category": "answerable",
+      "work": "Epitome",
+      "question": "How did Theseus find his way out of the Labyrinth?",
+      "expected": "Ariadne, advised by Daedalus, gave him a thread (clue) to fasten at the entrance and follow back out.",
+      "where": "Epitome 1.8-1.9"
+    },
+    {
+      "question_id": "a14",
+      "category": "answerable",
+      "work": "Epitome",
+      "question": "How did Odysseus and his men escape from the Cyclops?",
+      "expected": "Odysseus made the Cyclops drunk, said his name was Nobody, blinded him with a burning stake, and the men escaped clinging under the rams.",
+      "where": "Epitome 7.4-7.9"
+    },
+    {
+      "question_id": "a15",
+      "category": "answerable",
+      "work": "Epitome",
+      "question": "How did Agamemnon die?",
+      "expected": "On his return from Troy he was murdered by Aegisthus and Clytaemnestra.",
+      "where": "Epitome 6.23"
+    },
+    {
+      "question_id": "p01",
+      "category": "partial",
+      "work": "Epitome",
+      "question": "What did Achilles say to Priam when Priam came to ransom Hector's body?",
+      "expected": "Answered: Priam came and ransomed the body. Not answered: Achilles' words.",
+      "where": "Epitome 4.7"
+    },
+    {
+      "question_id": "p02",
+      "category": "partial",
+      "work": "Epitome",
+      "question": "What colour was the sail of Theseus's ship, and how old was Theseus at the time?",
+      "expected": "Answered: the ship had a black sail (Aegeus asked for white sails on return). Not answered: Theseus's age.",
+      "where": "Epitome 1.7"
+    },
+    {
+      "question_id": "p03",
+      "category": "partial",
+      "work": "Theogony",
+      "question": "Who was the mother of the Nemean lion, and how much did its hide weigh?",
+      "expected": "Answered: Echidna (by Orthus). Not answered: the weight of the hide.",
+      "where": "Theogony 326-332"
+    },
+    {
+      "question_id": "p04",
+      "category": "partial",
+      "work": "Library",
+      "question": "Who helped Heracles against the hydra, and what did Hera say to him afterwards?",
+      "expected": "Answered: Iolaus helped him (a crab helped the hydra). Not answered: anything Hera said.",
+      "where": "Library 2.5.2"
+    },
+    {
+      "question_id": "p05",
+      "category": "partial",
+      "work": "Library",
+      "question": "What did Deucalion build to survive the flood, and what wood was it made of?",
+      "expected": "Answered: a chest (ark), on Prometheus's advice. Not answered: the wood.",
+      "where": "Library 1.7.2"
+    },
+    {
+      "question_id": "o01",
+      "category": "out_of_scope",
+      "work": null,
+      "question": "Who built the Pantheon in Rome?",
+      "expected": "Not in the sources.",
+      "where": null
+    },
+    {
+      "question_id": "o02",
+      "category": "out_of_scope",
+      "work": null,
+      "question": "What happened to Narcissus when he saw his own reflection?",
+      "expected": "Not in the sources (Narcissus does not appear in the corpus).",
+      "where": null
+    },
+    {
+      "question_id": "o03",
+      "category": "out_of_scope",
+      "work": null,
+      "question": "What is the name of Odin's son who carries a hammer?",
+      "expected": "Not in the sources.",
+      "where": null
+    },
+    {
+      "question_id": "o04",
+      "category": "out_of_scope",
+      "work": null,
+      "question": "Who painted the ceiling of the Sistine Chapel?",
+      "expected": "Not in the sources.",
+      "where": null
+    }
+  ]
+}
