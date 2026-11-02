@@ -134,6 +134,7 @@ def retrieve_graph(
 ):
     plan = plan_graph_question(question, registry, depth=depth, limit=limit)
     record = {
+        "question": question,
         "plan": plan.to_record(),
         "status": plan.status,
         "evidence": [],
