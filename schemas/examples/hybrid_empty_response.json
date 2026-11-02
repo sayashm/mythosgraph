@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "question": "Who are parents of Zeus?",
+  "Answer": {
+    "text": "The retrieved evidence does not answer this question.",
+    "status": "insufficient_evidence",
+    "valid": true,
+    "insufficient_evidence": true,
+    "statements": [],
+    "limitations": [
+      "The retrieved evidence does not answer this question."
+    ]
+  },
+  "Sources": [],
+  "Entities": [],
+  "Relationships": [],
+  "Conflicts": [],
+  "Retrieval": {
+    "incomplete": true,
+    "upstream_status": {
+      "graph": "graph_unavailable",
+      "vector": "empty"
+    },
+    "omitted": [],
+    "paths": [],
+    "conflict_summary": {
+      "scope": "reviewed_links_only",
+      "retrieved": 0,
+      "included": 0,
+      "retrieval_status": "not_checked",
+      "truncated": false
+    },
+    "route": {
+      "router_version": "1.0",
+      "category": "relational",
+      "retrieval": [
+        "graph"
+      ],
+      "reasons": [
+        "family_relation"
+      ],
+      "uncertain": false,
+      "graph_fallback": "vector_if_no_supported_graph_evidence"
+    },
+    "entity_linking": {
+      "linker_version": "1.0",
+      "status": "linked",
+      "mentions": [
+        {
+          "text": "Zeus",
+          "start": 19,
+          "end": 23,
+          "status": "resolved",
+          "entity_id": "entity:zeus",
+          "candidate_ids": [
+            "entity:zeus"
+          ],
+          "reason": "curated name match"
+        }
+      ],
+      "entity_ids": [
+        "entity:zeus"
+      ],
+      "coverage": "curated_mentions_only"
+    }
+  },
+  "Generation": {
+    "prompt_version": "hybrid-answer-1.1",
+    "model": null,
+    "context_sha256": "23917d821af39890abea9dd98c4974fa81c2371cd888ab150f0202b7f114290e",
+    "schema_sha256": "e74233650290902e19fef4dff920ee512aa79a3a39f6958e61afbf968f1084f9",
+    "validation_errors": [],
+    "semantic_review_required": true
+  }
+}
