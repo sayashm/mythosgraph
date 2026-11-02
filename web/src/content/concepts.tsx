@@ -151,11 +151,11 @@ export const CONCEPTS: Concept[] = [
     ],
     ours: (
       <>
-        Okapi BM25 (k1 1.5, b 0.75) is the baseline every embedding model had to beat. The pilot errors suggest mixing it back in
-        for hybrid lexical-dense retrieval.
+        Okapi BM25 (k1 1.5, b 0.75) is the baseline every embedding model had to beat. The Phase 7 hybrid combines graph claims with
+        dense passages, so BM25 stays a baseline rather than a retrieval channel.
       </>
     ),
-    oursPoints: ["MRR@10 0.536, hit@10 0.844", "Planned for Phase 7 as part of hybrid retrieval"],
+    oursPoints: ["MRR@10 0.536, hit@10 0.844", "Kept as the reference baseline for Phase 8"],
   },
   {
     id: "vector-db",
@@ -257,10 +257,10 @@ export const CONCEPTS: Concept[] = [
     ours: (
       <>
         Relations are reified as <b>claims</b>: <code>Entity → Claim → Entity</code>, and <code>Claim → Passage → Source</code>. A
-        path therefore always carries its evidence. Neo4j setup, schema and constraints are being built now.
+        path therefore always carries its evidence. The graph infrastructure is built; claims are imported only after human review.
       </>
     ),
-    oursPoints: ["Uniqueness constraints on Entity, Claim, Passage and Source", "Idempotent imports with count reconciliation", "Depth-limited, template-only Cypher (no free-form queries)"],
+    oursPoints: ["Uniqueness constraints on Entity, Claim, Passage and Source", "Idempotent imports with count reconciliation", "Depth-bounded, template-only Cypher (no free-form queries)", "Integrity audit over every node and relationship"],
   },
   {
     id: "extraction",
@@ -317,8 +317,8 @@ export const CONCEPTS: Concept[] = [
       </>
     ),
     points: ["Two incompatible claims may coexist", "Each is tied to its own passage and edition", "Answers should present disagreement, not resolve it silently"],
-    ours: <>Review events are immutable, and conflicting accounts are linked rather than overwritten. Phase 7 will display them separately in answers.</>,
-    oursPoints: ["Conflict links preserved through the review ledger", "Planned response field: Conflicts"],
+    ours: <>Review events are immutable, and conflicting accounts are linked rather than overwritten. Answers present each reviewed account separately, with its own evidence.</>,
+    oursPoints: ["Conflict links preserved through the review ledger", "Response field Conflicts: both accounts, citations and review metadata", "A statement citing both sides of a reviewed pair fails validation"],
   },
   {
     id: "hybrid-rag",
@@ -333,8 +333,8 @@ export const CONCEPTS: Concept[] = [
       </>
     ),
     points: ["Entity linking finds the figures in the question", "Graph retrieval through fixed Cypher templates", "Context fusion with deduplication and a length budget"],
-    ours: <>Planned. The project does not assume Hybrid wins; Phase 8 will compare all three on the same benchmark.</>,
-    oursPoints: ["Response schema: Answer, Sources, Entities, Relationships, Conflicts"],
+    ours: <>Built in Phase 7 as a Python pipeline with a validated JSON contract. The project does not assume Hybrid wins; Phase 8 will compare all three on the same benchmark.</>,
+    oursPoints: ["Routes: relational, narrative or hybrid; graph-first with an audited vector fallback", "Fusion within explicit character and item budgets", "Response schema 1.0: Answer, Sources, Entities, Relationships, Conflicts"],
   },
   {
     id: "mrr",

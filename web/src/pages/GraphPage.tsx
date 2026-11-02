@@ -147,7 +147,7 @@ export default function GraphPage() {
         <p className="lead">
           Every edge here is a <b>claim</b>, not a fact: one relation stated in one passage of one edition. These are the 22
           hand-checked claims from the extraction pilot, after entity resolution (Hercules → Heracles, Sky → Uranus, Earth → Gaia).
-          The full Neo4j graph is being built in Phase 6.
+          The Neo4j graph and its queries are built (Phase 6); reviewed claims like these are what it is waiting to import.
         </p>
       </div>
 
@@ -177,7 +177,7 @@ export default function GraphPage() {
           <div className="card">
             <div className="eyebrow">Multi-hop path</div>
             <p className="small muted" style={{ marginTop: 0 }}>
-              How are two figures connected? A preview of the Phase 6 traversal queries.
+              How are two figures connected? The same idea as the Phase 6 traversal queries, run here in the browser.
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               <select className="search" value={from} onChange={(e) => setFrom(e.target.value)}>

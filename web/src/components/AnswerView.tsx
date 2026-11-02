@@ -203,7 +203,7 @@ export default function AnswerView({ q }: { q: PilotQuestion }) {
             {figures.size === 0 && <span className="small muted">No known figures named.</span>}
           </div>
           <p className="small muted" style={{ margin: "12px 0 0" }}>
-            Names spotted in the cited passages. Family relations come from the claim graph (Phase 6).
+            Names spotted in the cited passages. Family relations come from the reviewed claim graph.
           </p>
         </div>
       </aside>
