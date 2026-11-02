@@ -94,7 +94,9 @@ Phase 8 has a [60-question evaluation set](docs/phase8_question_set.md) and
 outputs on all 60 questions. [Phase 8 metric scoring](docs/phase8_evaluation_metrics.md)
 now covers retrieval, answers, citations, latency, and estimated API cost;
 the user-reviewed six-question relation subset is also scored. Full-set
-relation gold remains to be built. The deployed graph has no approved claims.
+relation gold remains to be built. The [Phase 8 error analysis](docs/phase8_error_analysis.md)
+traces the frozen run's validation, retrieval, linking, graph-data, reasoning,
+and citation gaps. The deployed graph has no approved claims.
 
 🚧 Project Status
 
