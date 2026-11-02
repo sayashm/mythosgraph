@@ -1,0 +1,552 @@
+{
+  "review_version": "1.0",
+  "status": "coding_agent_adjudicated",
+  "run_sha256": "486a3b855b4a7946b3b9b1969c30af2e1f993ed5f464c71ac3ba179540d4eae3",
+  "ground_truth_sha256": "1edbffdd68ea3ffc9791fadbbd3a4994bb62da707cf8385e35f50a0618e9c60b",
+  "reviewer_id": "codex_agent",
+  "review_date": "2026-11-02",
+  "rubric": {
+    "answer": "Correct requires all requested facts with source attribution and no contradictory extra claim; partial has a correct requested fact but misses another or adds a conflicting detail; incorrect misses the target or asserts a wrong target. Invalid outputs and answerable abstentions score incorrect. Unanswerable questions require zero factual statements and insufficient_evidence status.",
+    "citation": "A statement is supported only if its cited exact support quotes entail the full statement, including named source attribution. A cited excerpt cannot establish that information is absent from the whole supplied corpus; such negative statements are unsupported. This is a coding-agent semantic judgment, separate from mechanical exact-passage overlap."
+  },
+  "decisions": [
+    {
+      "question_id": "c01",
+      "method": "vector",
+      "answer_verdict": "correct",
+      "answer_rationale": "Both parentage accounts and Homer attribution are given.",
+      "statement_count": 2,
+      "supported_statement_indices": [
+        1,
+        2
+      ]
+    },
+    {
+      "question_id": "c02",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Dawn carrying Orion off does not answer parentage.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "c02",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Dawn and death accounts do not answer parentage.",
+      "statement_count": 2,
+      "supported_statement_indices": [
+        1,
+        2
+      ]
+    },
+    {
+      "question_id": "c04",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Does not identify either conception account.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "c04",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Andromeda episode is unrelated to the conception accounts.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "c08",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Misidentifies Phoenix and does not give Phineus fathers.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "c08",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Infers an unsupported parent and misses both proposed fathers.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "c09",
+      "method": "vector",
+      "answer_verdict": "partial",
+      "answer_rationale": "Names the Sun but misses Poseidon and Phorbas.",
+      "statement_count": 2,
+      "supported_statement_indices": [
+        1,
+        2
+      ]
+    },
+    {
+      "question_id": "c09",
+      "method": "hybrid",
+      "answer_verdict": "partial",
+      "answer_rationale": "Names the Sun but misses Poseidon and Phorbas.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "c10",
+      "method": "vector",
+      "answer_verdict": "correct",
+      "answer_rationale": "Gives both Cretan bull origins with attribution.",
+      "statement_count": 2,
+      "supported_statement_indices": [
+        1,
+        2
+      ]
+    },
+    {
+      "question_id": "c11",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Does not name either proposed father.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "c11",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Does not name either proposed father.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "c12",
+      "method": "vector",
+      "answer_verdict": "partial",
+      "answer_rationale": "Names Hippolyte but omits Antiope and Melanippe.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "c12",
+      "method": "hybrid",
+      "answer_verdict": "partial",
+      "answer_rationale": "Names Hippolyte but omits Antiope and Melanippe.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "c13",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Gives reasons for the abduction, not Troy versus Egypt/phantom.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "c14",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Names fathers of unrelated people, not Tenes.",
+      "statement_count": 2,
+      "supported_statement_indices": [
+        1,
+        2
+      ]
+    },
+    {
+      "question_id": "c14",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Names fathers of unrelated people, not Tenes.",
+      "statement_count": 2,
+      "supported_statement_indices": [
+        1,
+        2
+      ]
+    },
+    {
+      "question_id": "m01",
+      "method": "vector",
+      "answer_verdict": "partial",
+      "answer_rationale": "Gives Zeus as Athena father but omits the Rhea-to-Zeus link.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "m03",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Misses Prometheus and Pyrrha parents; conflates a different Deucalion.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "m03",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Misses Prometheus and Pyrrha parents; conflates a different Deucalion.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "m04",
+      "method": "vector",
+      "answer_verdict": "partial",
+      "answer_rationale": "Gives Electryon-to-Alcmena but not the full Perseus-to-Heracles chain.",
+      "statement_count": 4,
+      "supported_statement_indices": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "question_id": "m04",
+      "method": "hybrid",
+      "answer_verdict": "partial",
+      "answer_rationale": "Gives Electryon-to-Alcmena but not the full Perseus-to-Heracles chain.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "m12",
+      "method": "hybrid",
+      "answer_verdict": "correct",
+      "answer_rationale": "Correctly links Typhon parentage to the lion-skin first labour; extra Hesiod fact is separately attributed.",
+      "statement_count": 2,
+      "supported_statement_indices": [
+        1,
+        2
+      ]
+    },
+    {
+      "question_id": "m13",
+      "method": "vector",
+      "answer_verdict": "partial",
+      "answer_rationale": "Identifies Zeus and swallowed children, but omits Metis drug and disgorging.",
+      "statement_count": 2,
+      "supported_statement_indices": [
+        1,
+        2
+      ]
+    },
+    {
+      "question_id": "m13",
+      "method": "hybrid",
+      "answer_verdict": "partial",
+      "answer_rationale": "Identifies Zeus and swallowed children, but omits Metis drug and disgorging.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "s01",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Does not name Rhea and asserts her name is absent.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "s01",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Does not name Rhea.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "s05",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Names Deianira rather than Ariadne.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "s05",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Names Deianira rather than Ariadne.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "s07",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Does not name Prometheus; uses another Deucalion lineage.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "s07",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Does not name Prometheus.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "s08",
+      "method": "vector",
+      "answer_verdict": "partial",
+      "answer_rationale": "Names Echidna but adds Typhon as father from another source account.",
+      "statement_count": 2,
+      "supported_statement_indices": [
+        1,
+        2
+      ]
+    },
+    {
+      "question_id": "s08",
+      "method": "hybrid",
+      "answer_verdict": "partial",
+      "answer_rationale": "Names Echidna but adds Typhon as father from another source account.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "s09",
+      "method": "hybrid",
+      "answer_verdict": "correct",
+      "answer_rationale": "Identifies Pyrrha as Deucalion partner.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "s11",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Names Sterope instead of Melpomene from a different source.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "s11",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Names Sterope instead of Melpomene from a different source.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "s15",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Thestius and Eurypylus are unrelated to the question.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "s15",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "Does not name Agamemnon.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u01",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u02",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u02",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u03",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u04",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u05",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u05",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u07",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "u07",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u08",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u08",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u09",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "u09",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u10",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u10",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "u11",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "u11",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "u12",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u12",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": []
+    },
+    {
+      "question_id": "u14",
+      "method": "vector",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    },
+    {
+      "question_id": "u14",
+      "method": "hybrid",
+      "answer_verdict": "incorrect",
+      "answer_rationale": "No-answer question received one or more factual statements instead of a clean abstention.",
+      "statement_count": 1,
+      "supported_statement_indices": [
+        1
+      ]
+    }
+  ]
+}
