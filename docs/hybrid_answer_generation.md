@@ -58,3 +58,6 @@ preflight token-budget rejection. No new paid model call was made in this task.
 
 References: [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses)
 and [model-specific input-token counting](https://developers.openai.com/api/docs/guides/token-counting).
+
+Task 7.7 update: prompt hybrid-answer-1.1 now includes reviewed conflict pairs
+and deterministic account-by-account presentation. See conflict_presentation.md.

@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 
 from neo4j.exceptions import DriverError, Neo4jError
 
+from mythosgraph.graph.conflicts import conflicts_transaction, evidence_claim_ids
 from mythosgraph.graph.queries import query_transaction
 from mythosgraph.graph.traversal import (
     ancestors_transaction,
@@ -15,9 +16,17 @@ from mythosgraph.hybrid.entity_linking import link_question
 from mythosgraph.hybrid.routing import classify_question
 from neo4j import unit_of_work
 
-PLANNER_VERSION = "1.0"
+PLANNER_VERSION = "1.1"
 # Full-question grammars prevent silently dropping an unknown second name.
 GRAMMARS = (
+    (
+        "parents",
+        r"do (?:different )?sources disagree (?:about|on) (?:the )?(?:parents|parentage) of <E0>",
+    ),
+    (
+        "claims",
+        r"(?:show|list) (?:conflicting|alternative) (?:claims|accounts) about <E0>",
+    ),
     (
         "parents",
         r"(?:who (?:are|were|is|was)|list|name) (?:the )?parents of <E0>",
@@ -116,15 +125,20 @@ def execute_plan_transaction(tx, plan):
             tx, *plan.entity_ids, plan.depth, plan.limit
         )
         evidence = result["results"]
-    elif plan.operation in ("parents", "children", "siblings", "spouses"):
+    elif plan.operation in ("parents", "children", "siblings", "spouses", "claims"):
         result = query_transaction(tx, plan.operation, plan.entity_ids[0], plan.limit)
         evidence = result["results"]
     else:
         raise ValueError("Unsupported graph operation")
+    seed_ids, seeds_truncated = evidence_claim_ids(evidence)
+    conflicts = conflicts_transaction(tx, seed_ids, plan.limit)
     return {
+        "conflicts": conflicts["conflicts"],
+        "conflict_scope": "reviewed_links_only",
+        "conflicts_truncated": conflicts["truncated"] or seeds_truncated,
         "status": "evidence" if evidence else "empty",
         "evidence": evidence,
-        "truncated": result["truncated"],
+        "truncated": result["truncated"] or conflicts["truncated"] or seeds_truncated,
         "derived": result.get("derived", False),
     }
 

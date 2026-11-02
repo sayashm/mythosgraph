@@ -49,3 +49,7 @@ Tests exercise stable selection, character/item limits, duplicate origin
 retention, conflicting assertions, shared/atomic paths, invalid paths,
 question binding, bad hashes, failure metadata and input immutability. The
 CLI can fuse saved files offline; no model/database call is required.
+
+Task 7.7 update: fusion 1.1 includes budgeted reviewed-conflict pairs and
+withholds ancestry paths containing both linked accounts. See
+conflict_presentation.md for completeness and presentation rules.

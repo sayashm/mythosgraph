@@ -6,12 +6,15 @@ from collections import deque
 
 from mythosgraph.hybrid.routing import classify_question
 
-FUSION_VERSION = "1.0"
+FUSION_VERSION = "1.1"
 
 
-def render_context(units, paths):
+def render_context(units, paths, conflicts=None):
+    payload = {"evidence": units, "paths": paths}
+    if conflicts is not None:
+        payload["conflicts"] = conflicts
     return json.dumps(
-        {"evidence": units, "paths": paths},
+        payload,
         ensure_ascii=False,
         sort_keys=True,
         separators=(",", ":"),
@@ -101,6 +104,38 @@ def fuse_context(
                     continue
                 path_keys.add(key)
                 groups["graph"].append((list(units.values()), descriptor))
+    conflict_count = 0
+    incompatible_pairs = []
+    if graph_result is not None and graph_result.get("status") == "evidence":
+        links = graph_result.get("conflicts", [])
+        if len(links) > 100:
+            raise ValueError("Conflict evidence exceeds retrieval bounds")
+        seen_links = set()
+        for link in reversed(links):
+            if link["kind"] not in ("CONTRADICTS", "ALTERNATIVE_ACCOUNT"):
+                raise ValueError("Unsupported reviewed conflict kind")
+            left, right = claim_unit(link["left"]), claim_unit(link["right"])
+            if left["id"] == right["id"]:
+                raise ValueError("Conflict cannot refer to the same claim")
+            incompatible_pairs.append({left["id"], right["id"]})
+            if link["link_id"] in seen_links:
+                continue
+            seen_links.add(link["link_id"])
+            if not all(
+                isinstance(link["review"].get(key), str) and link["review"][key].strip()
+                for key in ("reviewer_id", "reviewed_at", "rationale")
+            ):
+                raise ValueError("Conflict review metadata is missing")
+            descriptor = {
+                "reviewed_conflict": True,
+                "link_id": link["link_id"],
+                "kind": link["kind"],
+                "left_evidence_id": left["id"],
+                "right_evidence_id": right["id"],
+                "review": link["review"],
+            }
+            groups["graph"].appendleft(([left, right], descriptor))
+        conflict_count = len(seen_links)
     vectors = {}
     if vector_result is not None and vector_result.get("status") == "evidence":
         hits = vector_result.get("results", [])
@@ -134,7 +169,7 @@ def fuse_context(
             key=lambda u: (min(o["rank"] for o in u["data"]["origins"]), u["id"]),
         ):
             groups["vector"].append(([unit], None))
-    selected, paths, omitted = {}, [], []
+    selected, paths, omitted, selected_conflicts = {}, [], [], []
     order = (
         ("vector", "graph") if route.category == "narrative" else ("graph", "vector")
     )
@@ -143,9 +178,28 @@ def fuse_context(
             if not groups[channel]:
                 continue
             units, path = groups[channel].popleft()
+            if (
+                path is not None
+                and path.get("derived")
+                and any(pair <= {u["id"] for u in units} for pair in incompatible_pairs)
+            ):
+                omitted.append(
+                    {
+                        "channel": channel,
+                        "evidence_ids": [u["id"] for u in units],
+                        "reason": "incompatible_account_path",
+                    }
+                )
+                continue
             proposed = {**selected, **{u["id"]: u for u in units}}
-            proposed_paths = paths + ([path] if path is not None else [])
-            text = render_context(list(proposed.values()), proposed_paths)
+            is_conflict = path is not None and path.get("reviewed_conflict", False)
+            proposed_paths = paths + (
+                [path] if path is not None and not is_conflict else []
+            )
+            proposed_conflicts = selected_conflicts + ([path] if is_conflict else [])
+            text = render_context(
+                list(proposed.values()), proposed_paths, proposed_conflicts
+            )
             if len(proposed) > max_items or len(text) > max_chars:
                 omitted.append(
                     {
@@ -155,9 +209,13 @@ def fuse_context(
                     }
                 )
                 continue
-            selected, paths = proposed, proposed_paths
+            selected, paths, selected_conflicts = (
+                proposed,
+                proposed_paths,
+                proposed_conflicts,
+            )
     units = list(selected.values())
-    rendered = render_context(units, paths)
+    rendered = render_context(units, paths, selected_conflicts)
     upstream = {
         channel: result.get("status") if result is not None else "not_supplied"
         for channel, result in (("graph", graph_result), ("vector", vector_result))
@@ -183,6 +241,18 @@ def fuse_context(
         "status": "evidence" if units else "empty",
         "units": units,
         "paths": paths,
+        "conflicts": selected_conflicts,
+        "conflict_summary": {
+            "scope": "reviewed_links_only",
+            "retrieved": conflict_count,
+            "included": len(selected_conflicts),
+            "retrieval_status": "checked"
+            if graph_result is not None and "conflicts" in graph_result
+            else "not_checked",
+            "truncated": graph_result.get("conflicts_truncated", False)
+            if graph_result is not None
+            else False,
+        },
         "rendered_context": rendered,
         "char_count": len(rendered),
         "max_chars": max_chars,
@@ -194,7 +264,15 @@ def fuse_context(
         "retrieval_metadata": {
             "graph": {
                 key: graph_result[key]
-                for key in ("plan", "error", "vector_required", "derived", "truncated")
+                for key in (
+                    "plan",
+                    "error",
+                    "vector_required",
+                    "derived",
+                    "truncated",
+                    "conflict_scope",
+                    "conflicts_truncated",
+                )
                 if graph_result is not None and key in graph_result
             },
             "vector": {

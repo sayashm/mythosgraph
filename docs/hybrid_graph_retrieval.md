@@ -49,3 +49,7 @@ and vector fallback. Live tests project synthetic reviewed parent assertions
 in a rolled-back transaction and execute direct parents, ancestry and common
 ancestor plans. No real claim approval or model call was made. Task 7.4 adds
 vector retrieval; later fusion and answer generation must honor these statuses.
+
+Task 7.7 update: planner 1.1 fetches reviewed account links and complete
+counterpart evidence, and accepts two explicit conflict-question templates.
+See conflict_presentation.md. Link absence never establishes source agreement.
