@@ -1,0 +1,1254 @@
+{
+  "ground_truth_version": "1.0",
+  "status": "reviewed",
+  "question_set_sha256": "96aa454ab6de64b03125d2a921ccc617852dcaf1245a1c244f71f2ad7c830cfa",
+  "source_manifest_sha256": "14a15980cf632a43b1bcb2db3dfc5dd456b0df4feca870baf7892042b164c1b6",
+  "canonical_output_sha256": {
+    "hesiod_theogony_perseus_xml": "fa174eeccd165cf8428afc0ec80ee6a724683303022c02acaee697af314243c3",
+    "pseudo_apollodorus_library_frazer_1921_xml": "bcc0b1680761e45f2f5de7033e22b10118d59a5507adbea29f3f80e084b19fad",
+    "pseudo_apollodorus_epitome_frazer_1921_xml": "6fe5566c30e529cc4f615d89b8c6c4d3439372bddfee9cb83bf5aa36c5d8b26c",
+    "hesiod_evelyn_white_1914": "c719adc646593fa2bf8a466da51962f6c760e305652bf81ef9d78111d4743537",
+    "hesiod_theogony_heumann_2021_pdf": "19a2a5c9489ce59f2b6490b4267e6f3e2b44a9ca788c619b893ef07ded6c97eb",
+    "pseudo_apollodorus_library_frazer_1921_vol1_pdf": "5f3e5721a9141ee3adfa99413289c0af979b5ebb9b05cba756bb1ed128e779e1"
+  },
+  "review": {
+    "reviewer_id": "codex_chat_user",
+    "review_date": "2026-11-02",
+    "review_timezone": "Europe/Brussels",
+    "human_submission_sha256": "9352d18d5373531d9f3ac9020b688832b99a2898959acce12b696cd7d020ff61",
+    "human_answers_count": 60,
+    "source_corrections_accepted_in_chat": true,
+    "method": "Human supplied 60 answers before any baseline run, then accepted source-based corrections. Agent anchored source evidence and screened the named source scopes for abstentions.",
+    "limits": [
+      "One human reviewer; no second independent adjudicator.",
+      "Exact offsets are mechanically checked; 46 evidence spans cover whole passages and are broad.",
+      "Negative labels are human assertions supported by source-scope screening, not mathematical proofs of absence.",
+      "No separate relation target labels are included; relation precision/recall needs a later gold layer."
+    ]
+  },
+  "labels": [
+    {
+      "question_id": "s01",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Rhea.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:450",
+          "start": 0,
+          "end": 300,
+          "quote_sha256": "9fc1c93a02437c06fc2fc06629565585b2d8901f91d19026af70b4b827ec5945",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:455",
+          "start": 0,
+          "end": 219,
+          "quote_sha256": "d3dfcb009b697429d53738ecc62561825bf53ade1a45e08ac0bbf5b9faa20418",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s02",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Sky (Uranus) and Earth (Gaia).",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.1.1",
+          "start": 0,
+          "end": 245,
+          "quote_sha256": "4d25149fbee76927ef1095996959f1ec20c443091692891953fa74c262582c08",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s03",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Hebe.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:950",
+          "start": 0,
+          "end": 229,
+          "quote_sha256": "9407ef9ca0b3735acf6c10b8ba23ffe27c51c0e3f39b5030042f1792df05d8f5",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s04",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Autonoe and Aristaeus.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:3.4.4",
+          "start": 0,
+          "end": 1248,
+          "quote_sha256": "661d73baad55081fa2e838896273dc5dbff9c73d31441c09d8088535bae970f5",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s05",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Ariadne.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:1.9",
+          "start": 0,
+          "end": 528,
+          "quote_sha256": "5f31d87892ddef07c984998a06072af7f4291404c9d18d258e33056145fd7963",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s06",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Poseidon.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.4.3",
+          "start": 0,
+          "end": 720,
+          "quote_sha256": "67315ef1d3a5a04c9152222442a8996dddbb42104a450ef47c68981cec4389da",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s07",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Prometheus.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.7.2",
+          "start": 0,
+          "end": 1415,
+          "quote_sha256": "0209e31aadaf562797e43e7e7fef3fe1861cf6becc0b37f6ef18eccb5704e8cd",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s08",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Echidna.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:325",
+          "start": 0,
+          "end": 273,
+          "quote_sha256": "45e9b5fe96a7f3b462607d6cec3632d085a39783cf1a7efed66403da485eed79",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s09",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Pyrrha.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.7.2",
+          "start": 0,
+          "end": 1415,
+          "quote_sha256": "0209e31aadaf562797e43e7e7fef3fe1861cf6becc0b37f6ef18eccb5704e8cd",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s10",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Achilles.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:5.3",
+          "start": 0,
+          "end": 321,
+          "quote_sha256": "a6ac2b9a2de1ae8c41640644d4002defae3fbf466ed17f775ca35f6edaef0395",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s11",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Achelous and Melpomene.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:7.18",
+          "start": 112,
+          "end": 220,
+          "quote_sha256": "4e149e7830d55f6c4f47161ddefc34d7887ac9ed82197ddb7b795ef602ddf3ea",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s12",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "A stone wrapped in swaddling clothes.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.1.7",
+          "start": 0,
+          "end": 315,
+          "quote_sha256": "8054d1cfaf3fe8296754a899dd9dc3245345d15daedaa3bec0b1f1fd747241c8",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s13",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Thetis.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.3.5",
+          "start": 319,
+          "end": 393,
+          "quote_sha256": "ec93309f62d135ffda1c62eab2b326db1ca6a9969eb8ae042e0850d32017515a",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s14",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Cerberus, the hound of Hades.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:2.5.12",
+          "start": 0,
+          "end": 2193,
+          "quote_sha256": "ce855b1c6504da3858b57272c003b8637135180dc59ff63b3270c780df28045e",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "s15",
+      "category": "simple",
+      "answerability": "answerable",
+      "answer": "Agamemnon.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:3.21",
+          "start": 0,
+          "end": 431,
+          "quote_sha256": "f4a1a567aa55058dfb9179fc9e22ba0e8b668dcb479a1d88a51f51d2d743a063",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:3.22",
+          "start": 0,
+          "end": 470,
+          "quote_sha256": "2088e9a62eb2fe709aaba7dd1a900ed801532e15d070e232b394c357a99d1d02",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m01",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Rhea is Athena’s grandmother: Rhea bore Zeus, and Zeus fathered Athena.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:450",
+          "start": 0,
+          "end": 300,
+          "quote_sha256": "9fc1c93a02437c06fc2fc06629565585b2d8901f91d19026af70b4b827ec5945",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:455",
+          "start": 0,
+          "end": 219,
+          "quote_sha256": "d3dfcb009b697429d53738ecc62561825bf53ade1a45e08ac0bbf5b9faa20418",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:920",
+          "start": 0,
+          "end": 315,
+          "quote_sha256": "48f3264567b3be94d841f15e8354fe22b9c539abb86a3e11c42e3fa58682e9e6",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m02",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Hebe, daughter of Zeus and Hera, became Heracles’s wife after his labours.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:950",
+          "start": 0,
+          "end": 229,
+          "quote_sha256": "9407ef9ca0b3735acf6c10b8ba23ffe27c51c0e3f39b5030042f1792df05d8f5",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m03",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Prometheus is Deucalion’s father. Pyrrha, Deucalion’s wife, is the daughter of Epimetheus and Pandora.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.7.2",
+          "start": 0,
+          "end": 1415,
+          "quote_sha256": "0209e31aadaf562797e43e7e7fef3fe1861cf6becc0b37f6ef18eccb5704e8cd",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m04",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Perseus fathered Electryon; Electryon fathered Alcmena; Alcmena bore Heracles. Perseus is therefore Heracles’s great-grandfather through this line.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:2.4.5",
+          "start": 0,
+          "end": 1754,
+          "quote_sha256": "b10acf1c94dc0023f2889222f8d096af17c5ab4238d2337f23bbcbf9856ef6fb",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:2.4.8",
+          "start": 0,
+          "end": 1066,
+          "quote_sha256": "f3e5aef71c7d05d73f85c9b07aae112bb3f39270ee5da989ec8cdfdc7f4a93b1",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m05",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Earth and Sky foretold that Cronus would be dethroned by his son, so he swallowed his children. Rhea bore Zeus in Crete and gave Cronus a swaddled stone to swallow instead.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.1.5",
+          "start": 0,
+          "end": 297,
+          "quote_sha256": "3bc8f8d6ed4351b732480ec67313106fd2de72b0e126289770f51a46406ec134",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.1.6",
+          "start": 0,
+          "end": 208,
+          "quote_sha256": "6e53f96ed28556ddab32e4c1f62a6329567ca09c49d739197b590feb4efb7a44",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.1.7",
+          "start": 0,
+          "end": 315,
+          "quote_sha256": "8054d1cfaf3fe8296754a899dd9dc3245345d15daedaa3bec0b1f1fd747241c8",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m06",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "The oracle said Danae’s son would kill Acrisius, so he confined her. Perseus later accidentally struck Acrisius with a discus at games, killing him.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:2.4.1",
+          "start": 0,
+          "end": 733,
+          "quote_sha256": "d51c5c3034654bbdcd2d09bb59d82f2455c9c5134ef56a37df59af10cb438e37",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:2.4.4",
+          "start": 0,
+          "end": 830,
+          "quote_sha256": "fc14d2d7d472b59b55e85d28b7f0e6f97d8b1c0891af0791586ec8630cbb50f9",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m07",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Daedalus disclosed the exit to Ariadne; she gave Theseus a thread, which he fastened to the entrance and followed out after killing the Minotaur.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:1.8",
+          "start": 0,
+          "end": 279,
+          "quote_sha256": "358566ba24c075086d4ebed3cc6f700ddb4fc956044a9615d2310fefd14d917d",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:1.9",
+          "start": 0,
+          "end": 528,
+          "quote_sha256": "5f31d87892ddef07c984998a06072af7f4291404c9d18d258e33056145fd7963",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m08",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Daedalus warned Icarus not to fly high, where the sun would melt the glue, or near the sea, where damp would loosen the wings. Icarus flew too high; the glue melted and he fell into the sea.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:1.12",
+          "start": 310,
+          "end": 472,
+          "quote_sha256": "c121833b92f074fa8de7115af2e395852c6c2741bc4bbba1e9c64fa12cd92823",
+          "precision": "targeted"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:1.13",
+          "start": 0,
+          "end": 170,
+          "quote_sha256": "b4ea36fcfd484a15edfe8fd3ab006f0d67682acb2452bd9d25044ae87d2c477a",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m09",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "On Circe’s advice, Odysseus plugged his crew’s ears with wax and had himself bound to the mast. When the Sirens tempted him, he begged to be released, but the crew bound him more tightly and sailed past.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:7.19",
+          "start": 225,
+          "end": 347,
+          "quote_sha256": "bf794292630b1d5d7a774afb956999df5cbecabf92953927382c2b4c8648eef4",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m10",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Telegonus sought Odysseus on Ithaca and fatally wounded him with a stingray-barbed spear during a cattle raid. After recognizing him, Telegonus mourned and took Odysseus’s body and Penelope to Circe, where he married Penelope.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:7.36",
+          "start": 199,
+          "end": 335,
+          "quote_sha256": "acfd3d5761945fd22254676d0cf86a139040ac691faca459b148e0cd18b4cd4b",
+          "precision": "targeted"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:7.37",
+          "start": 0,
+          "end": 134,
+          "quote_sha256": "bad1578492a0f1fba40572853727ed4663cfe553fed8a9d1ca74372de34450dd",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m11",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Calchas said the fleet could not sail unless Agamemnon’s daughter was sacrificed to Artemis. Agamemnon summoned Iphigenia under a false marriage pretext. Artemis took her to the Taurians and substituted a deer at the altar.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:3.21",
+          "start": 111,
+          "end": 234,
+          "quote_sha256": "4f711696d14201e667879757a964630f3b7926bce5ae8b917aeb57cea2d569a9",
+          "precision": "targeted"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:3.22",
+          "start": 107,
+          "end": 200,
+          "quote_sha256": "2701485d61ecd6af37bd6bde93820af8266b46b01b9de154caf26c4ab6cf445b",
+          "precision": "targeted"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:3.22",
+          "start": 305,
+          "end": 425,
+          "quote_sha256": "fb78ea5b577f17070870dfedb12eedf5191eb90391f47370c97eb143ffe85608",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m12",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "In the Library narrative the Nemean lion is begotten by Typhon; Eurystheus made bringing its skin Heracles’s first labour. Frazer’s editorial note separately attributes an Echidna-and-Orthus parentage to Hesiod.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:2.5.1",
+          "start": 81,
+          "end": 203,
+          "quote_sha256": "279b3d4a688b8b741460e85da600e861da59e8befd89992f5a500d04df821027",
+          "precision": "targeted"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:2.5.1:note:1",
+          "start": 206,
+          "end": 313,
+          "quote_sha256": "f1fa7107df9e1be5c200175c69eb9a65c87f1c8fc9900105d1b6bddffb634699",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": "Library narrative names Typhon; Frazer editorial note cites Hesiod’s Orthus/Echidna account. Do not merge parent pairs."
+    },
+    {
+      "question_id": "m13",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Zeus, a child of Cronus and Rhea, used a drug from Metis to make Cronus disgorge the children he had swallowed.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.1.5",
+          "start": 0,
+          "end": 297,
+          "quote_sha256": "3bc8f8d6ed4351b732480ec67313106fd2de72b0e126289770f51a46406ec134",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.2.1",
+          "start": 0,
+          "end": 907,
+          "quote_sha256": "c0fd3b37f67a130e79ca4d23771dae0d69540084f12283dcbe70af78e4ba79c5",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "m14",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Pelias sent Jason for the Golden Fleece. Aeetes required him to yoke fire-breathing bulls and sow dragon’s teeth. Medea supplied a protective drug and advice, then drugged the guarding dragon and took the fleece with Jason.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.9.16",
+          "start": 1075,
+          "end": 1149,
+          "quote_sha256": "9a57c71f50b382d0bd356541d3f33186ff54d47c06dfed584b53a7e5b970058c",
+          "precision": "targeted"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.9.23",
+          "start": 2292,
+          "end": 2507,
+          "quote_sha256": "26ae80bf9f3774252abc4f5342357e79cc0126ed424f39383e2db4b7797891a1",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": "Pelias sent Jason on the quest; Aeetes set the conditions. The question wording compresses these steps."
+    },
+    {
+      "question_id": "m15",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "answer": "Earth and Heaven warned that Metis would bear a son who could displace Zeus, so Zeus swallowed her while she was pregnant. Athena was later born from his head.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:885",
+          "start": 0,
+          "end": 197,
+          "quote_sha256": "879b4402d9ba80d61bca020d22bde18258fbfaf1f81f1ac48d23c1dca6543165",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:890",
+          "start": 0,
+          "end": 253,
+          "quote_sha256": "4d20cddaf4c12e6c7a2c7df818fe48671176b479438704103e2a63e9c77c67d3",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:895",
+          "start": 0,
+          "end": 224,
+          "quote_sha256": "f3b01254f6b02f4043d55af6c4bb1147256fe89d8fdfe26aef6d358bc65d1fb8",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "hesiod_theogony_perseus_xml:920",
+          "start": 0,
+          "end": 315,
+          "quote_sha256": "48f3264567b3be94d841f15e8354fe22b9c539abb86a3e11c42e3fa58682e9e6",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c01",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "The Library says Hera bore Hephaestus without a male partner, but attributes to Homer the account that Zeus and Hera were his parents.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.3.5",
+          "start": 0,
+          "end": 128,
+          "quote_sha256": "4784f7b05bc1304ff626c68265febd62b80b621ffa985f2091cb2bc869bae0f2",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c02",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "One account says Orion was earth-born; Pherecydes says Poseidon and Euryale were his parents.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.4.3",
+          "start": 0,
+          "end": 720,
+          "quote_sha256": "67315ef1d3a5a04c9152222442a8996dddbb42104a450ef47c68981cec4389da",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c03",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "The Library narrative says Orion died after challenging Artemis to quoits, or was shot by Artemis for attempting violence against Opis. Frazer’s editorial note separately recounts death by a scorpion sent by Artemis.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.4.5",
+          "start": 0,
+          "end": 202,
+          "quote_sha256": "cb6fff7d9ce6c8cb9d2d1ef964ccb70558aa87833d3cd87c2f00138c85828088",
+          "precision": "targeted"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.4.5:note:1",
+          "start": 64,
+          "end": 231,
+          "quote_sha256": "18a360a0c1ae632b865ac7f0a24b398036e8c88bbaeff2a93898dd6b5e282a7d",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": "Keep the two Library narrative explanations distinct from Frazer’s editorial scorpion note."
+    },
+    {
+      "question_id": "c04",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "The Library reports that some named Proetus as Danae’s sexual partner, while others said Zeus came to her as a stream of gold.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:2.4.1",
+          "start": 0,
+          "end": 733,
+          "quote_sha256": "d51c5c3034654bbdcd2d09bb59d82f2455c9c5134ef56a37df59af10cb438e37",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c05",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "Both accounts have Actaeon devoured by his dogs. Acusilaus says the reason was Zeus’s anger over his wooing Semele; the more general account says he saw Artemis bathing.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:3.4.4",
+          "start": 0,
+          "end": 462,
+          "quote_sha256": "d215759f40a2465d9249d46b9b2378ad0b1adfc8ec564921309ca147e9846d05",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": "The accounts differ on the reason for death, while both describe death by dogs."
+    },
+    {
+      "question_id": "c06",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "One account has Althaea burn the life-linked brand; another has Meleager fall in battle against the Curetes after her curse.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.8.3",
+          "start": 0,
+          "end": 912,
+          "quote_sha256": "d765a68814f9729584878781c3790ce66931f3a0c77b9b61ab7fa69d439b3c35",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c07",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "The Library names Anaxibia as Pelias’s wife, with Phylomache as an alternative.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.9.10",
+          "start": 0,
+          "end": 224,
+          "quote_sha256": "27ba8ffbacd7c1a8f9e1901f73b80d1a1af9249478fd68e34eb62e930d865a93",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c08",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "Phineus is called a son of Agenor in one account and a son of Poseidon in another.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.9.21",
+          "start": 0,
+          "end": 1971,
+          "quote_sha256": "2d1ace11c70e9e02a0a439c06c6d47a00530fef95f8065ebde24948536edceeb",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c09",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "The Library gives three proposed fathers for Augeas: the Sun, Poseidon, and Phorbas.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:2.5.5",
+          "start": 0,
+          "end": 1686,
+          "quote_sha256": "d68e6b05f53c38e980547a865fac003b1f73d177a7b54b1771ee4507a97b4103",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c10",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "Acusilaus identified the Cretan bull as the one that carried Europa for Zeus; another account says Poseidon sent it from the sea to Minos.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:2.5.7",
+          "start": 0,
+          "end": 833,
+          "quote_sha256": "e3441fdadb8610779ca399919e1745cd4d5dcc85ff9155830b7acaa163087362",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c11",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "The Epitome calls Sciron a son of Pelops, alternatively a son of Poseidon.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:1.2",
+          "start": 0,
+          "end": 287,
+          "quote_sha256": "398efc053bec9cde008224dfed12d38dbb76d0b8a579aa297a76ecf17c45fb88",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c12",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "The Epitome names the Amazon Antiope, alternatively Melanippe; Simonides calls her Hippolyte.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:1.16",
+          "start": 0,
+          "end": 149,
+          "quote_sha256": "9abcd36f1a57e55e5d143d8022d23f226192538b9f598bc311bf042cd1314f93",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c13",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "In the main narrative Alexander brought Helen to Troy. Another account says Hermes took the real Helen to Egypt and Alexander brought a cloud-phantom to Troy.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:3.4",
+          "start": 0,
+          "end": 245,
+          "quote_sha256": "1133ccf659792de34145f22883bb8a21f046de2013376d9ec9a21dca23a43f0e",
+          "precision": "whole_passage"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:3.5",
+          "start": 0,
+          "end": 240,
+          "quote_sha256": "e05bf56ff9a736dd40c3f21c1ebd89696c7cf151cf9de1f8794f6d56ea3a59c0",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c14",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "Tenes is called the son of Cycnus and Proclia; another account names Apollo as his father.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:3.23",
+          "start": 0,
+          "end": 212,
+          "quote_sha256": "590ef74a29d226b0aaf6d6f25fa64de05da90deb0a7bf829320feb80e6dbf3c7",
+          "precision": "whole_passage"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "c15",
+      "category": "alternative_accounts",
+      "answerability": "answerable",
+      "answer": "One account has Penelope marry Telegonus. Another says Odysseus sent her to Icarius after Antinous. A third says Odysseus killed her on account of Amphinomus.",
+      "abstention_reason": null,
+      "evidence": [
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:7.37",
+          "start": 0,
+          "end": 134,
+          "quote_sha256": "bad1578492a0f1fba40572853727ed4663cfe553fed8a9d1ca74372de34450dd",
+          "precision": "targeted"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:7.38",
+          "start": 0,
+          "end": 168,
+          "quote_sha256": "9f7dedb5416eb2d38d9ba26413260afaaf1ebf66bf117b926742e095db0b68ce",
+          "precision": "targeted"
+        },
+        {
+          "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:7.39",
+          "start": 0,
+          "end": 142,
+          "quote_sha256": "f9cda32f5268c48490eaae5407578170b83f699faf6c5fc47173cc46e3aaef5b",
+          "precision": "targeted"
+        }
+      ],
+      "absence_scope_source_ids": [],
+      "absence_screened_passages": null,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u01",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "hesiod_theogony_perseus_xml",
+        "hesiod_evelyn_white_1914",
+        "hesiod_theogony_heumann_2021_pdf"
+      ],
+      "absence_screened_passages": 415,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u02",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_library_frazer_1921_xml",
+        "pseudo_apollodorus_library_frazer_1921_vol1_pdf"
+      ],
+      "absence_screened_passages": 1421,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u03",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_library_frazer_1921_xml",
+        "pseudo_apollodorus_library_frazer_1921_vol1_pdf"
+      ],
+      "absence_screened_passages": 1421,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u04",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_library_frazer_1921_xml",
+        "pseudo_apollodorus_library_frazer_1921_vol1_pdf"
+      ],
+      "absence_screened_passages": 1421,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u05",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_epitome_frazer_1921_xml"
+      ],
+      "absence_screened_passages": 414,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u06",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_epitome_frazer_1921_xml"
+      ],
+      "absence_screened_passages": 414,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u07",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_epitome_frazer_1921_xml"
+      ],
+      "absence_screened_passages": 414,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u08",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_epitome_frazer_1921_xml"
+      ],
+      "absence_screened_passages": 414,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u09",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_epitome_frazer_1921_xml"
+      ],
+      "absence_screened_passages": 414,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u10",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_library_frazer_1921_xml",
+        "pseudo_apollodorus_library_frazer_1921_vol1_pdf"
+      ],
+      "absence_screened_passages": 1421,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u11",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_epitome_frazer_1921_xml"
+      ],
+      "absence_screened_passages": 414,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u12",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_epitome_frazer_1921_xml"
+      ],
+      "absence_screened_passages": 414,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u13",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_library_frazer_1921_xml",
+        "pseudo_apollodorus_library_frazer_1921_vol1_pdf"
+      ],
+      "absence_screened_passages": 1421,
+      "scoring_note": null
+    },
+    {
+      "question_id": "u14",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "pseudo_apollodorus_epitome_frazer_1921_xml"
+      ],
+      "absence_screened_passages": 414,
+      "scoring_note": "Epitome 7.14 names twenty-two companions sent to Circe; that is not the exact total crew at the later Sirens passage."
+    },
+    {
+      "question_id": "u15",
+      "category": "unanswerable",
+      "answerability": "unanswerable",
+      "answer": null,
+      "abstention_reason": "The requested detail is not stated in the named source scope.",
+      "evidence": [],
+      "absence_scope_source_ids": [
+        "hesiod_theogony_perseus_xml",
+        "pseudo_apollodorus_library_frazer_1921_xml",
+        "pseudo_apollodorus_epitome_frazer_1921_xml",
+        "hesiod_evelyn_white_1914",
+        "hesiod_theogony_heumann_2021_pdf",
+        "pseudo_apollodorus_library_frazer_1921_vol1_pdf"
+      ],
+      "absence_screened_passages": 2250,
+      "scoring_note": "A true answer from Norse mythology is outside this six-edition Greek source scope and does not count."
+    }
+  ]
+}

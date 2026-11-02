@@ -88,9 +88,10 @@ The project aims to compare three retrieval approaches:
 
 Evaluation will focus on answer correctness, retrieval quality, citation accuracy, relationship extraction, latency, and API cost.
 
-Phase 8 has begun with a [60-question evaluation set](docs/phase8_question_set.md).
-Its answer and evidence labels await independent human review before baseline
-scores are reported.
+Phase 8 has a [60-question evaluation set](docs/phase8_question_set.md) and
+[reviewed answer labels](docs/phase8_ground_truth_review.md). Baseline scores
+have not been run; relation-target gold labels remain a separate evaluation
+need.
 
 🚧 Project Status
 

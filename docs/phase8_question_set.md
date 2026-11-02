@@ -49,15 +49,15 @@ changes a question, create a new version and retain this one for traceability.
 
 ## Next review gate
 
-Task 8.2 needs an independent human review of every question against the
-canonical passages, before any scored answer run. Record answerability, an
-accepted answer or justified abstention, exact supporting passage IDs and
-quotes, and explicit versus derived relations. Preserve separate source
-accounts and unresolved disagreements. The reviewer should check every
-`unanswerable` prompt against the full six-edition corpus, not infer absence
-from one failed retrieval. Resolve ambiguous wording and document exclusions
-or revisions. Store the reviewed labels separately from this question file so
-the same frozen prompts can be used for all three baselines.
+Task 8.2 collected human answers to all 60 questions before a scored baseline
+run, then applied source corrections accepted by that reviewer. The labels and
+exact passage spans are separate from this frozen prompt file. Source accounts
+and editorial notes remain distinct. The limitations of one reviewer, broad
+passage spans, and negative-evidence screening are recorded in the Task 8.2
+report. All three baselines must use the same frozen prompts and labels.
+
+The reviewed answer labels and their limitations are documented in
+[the Task 8.2 report](phase8_ground_truth_review.md).
 
 Production Neo4j currently contains the six catalog editions but no approved
 family claims or reviewed conflict links. That coverage state must be recorded
