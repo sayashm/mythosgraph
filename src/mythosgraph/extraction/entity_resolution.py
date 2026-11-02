@@ -130,6 +130,10 @@ class EntityRegistry:
         self.identities = identities
         self._index = index
 
+    def mention_names(self) -> tuple[str, ...]:
+        """Expose normalized curated spellings without private resolution rules."""
+        return tuple(sorted(self._index))
+
     def resolve(
         self,
         name: str,
