@@ -156,10 +156,16 @@ def retrieve_vector(
     )
     if route.category == "relational" and graph_sufficient:
         return {
+            "question": question,
             "status": "skipped",
             "reason": "complete_graph_evidence",
             "results": [],
             "route": route.to_record(),
         }
     result = retriever.retrieve(question, top_k=top_k, source_ids=source_ids)
-    return {**result, "route": route.to_record(), "reason": "route_or_graph_fallback"}
+    return {
+        "question": question,
+        **result,
+        "route": route.to_record(),
+        "reason": "route_or_graph_fallback",
+    }
