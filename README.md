@@ -89,9 +89,11 @@ The project aims to compare three retrieval approaches:
 Evaluation will focus on answer correctness, retrieval quality, citation accuracy, relationship extraction, latency, and API cost.
 
 Phase 8 has a [60-question evaluation set](docs/phase8_question_set.md) and
-[reviewed answer labels](docs/phase8_ground_truth_review.md). Baseline scores
-have not been run; relation-target gold labels remain a separate evaluation
-need.
+[reviewed answer labels](docs/phase8_ground_truth_review.md). The
+[paired baseline run](docs/phase8_baselines.md) records Vector, Graph, and Hybrid
+outputs on all 60 questions; correctness scoring is the next task. The deployed
+graph has no approved claims, and relation-target gold labels remain a separate
+evaluation need.
 
 🚧 Project Status
 
