@@ -88,6 +88,10 @@ The project aims to compare three retrieval approaches:
 
 Evaluation will focus on answer correctness, retrieval quality, citation accuracy, relationship extraction, latency, and API cost.
 
+Phase 8 has begun with a [60-question evaluation set](docs/phase8_question_set.md).
+Its answer and evidence labels await independent human review before baseline
+scores are reported.
+
 🚧 Project Status
 
 Current Phase: Phase 4, Vector RAG — closed (Task 4.8 pilot done); next: Phase 5, knowledge extraction
