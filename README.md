@@ -88,6 +88,16 @@ The project aims to compare three retrieval approaches:
 
 Evaluation will focus on answer correctness, retrieval quality, citation accuracy, relationship extraction, latency, and API cost.
 
+Phase 8 has a [60-question evaluation set](docs/phase8_question_set.md) and
+[reviewed answer labels](docs/phase8_ground_truth_review.md). The
+[paired baseline run](docs/phase8_baselines.md) records Vector, Graph, and Hybrid
+outputs on all 60 questions. [Phase 8 metric scoring](docs/phase8_evaluation_metrics.md)
+now covers retrieval, answers, citations, latency, and estimated API cost;
+the user-reviewed six-question relation subset is also scored. Full-set
+relation gold remains to be built. The [Phase 8 error analysis](docs/phase8_error_analysis.md)
+traces the frozen run's validation, retrieval, linking, graph-data, reasoning,
+and citation gaps. The deployed graph has no approved claims.
+
 🚧 Project Status
 
 Current Phase: Phase 4, Vector RAG — closed (Task 4.8 pilot done); next: Phase 5, knowledge extraction

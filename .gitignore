@@ -75,6 +75,7 @@ neo4j/plugins/
 *.tmp
 .cache/
 tmp/
+data/eval/review_packets/
 
 # ==========================================
 # macOS

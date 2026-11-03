@@ -1,0 +1,87 @@
+{
+  "candidate_version": "1.0",
+  "status": "requires_human_relation_review",
+  "scope": "Six simple questions requesting a direct PARENT_OF or SPOUSE_OF family relation with one-passage evidence; excludes cross-passage and group-parentage cases. This is a scoped relation metric, not exhaustive all-question relation gold.",
+  "question_set_sha256": "96aa454ab6de64b03125d2a921ccc617852dcaf1245a1c244f71f2ad7c830cfa",
+  "ground_truth_sha256": "1edbffdd68ea3ffc9791fadbbd3a4994bb62da707cf8385e35f50a0618e9c60b",
+  "candidate_maker": "codex_agent",
+  "relations": [
+    {
+      "question_id": "s03",
+      "predicate": "SPOUSE_OF",
+      "subject": "Heracles",
+      "object": "Hebe",
+      "passage_id": "hesiod_theogony_perseus_xml:950",
+      "start": 0,
+      "end": 229,
+      "quote": "And mighty Heracles, the valiant son of neat-ankled Alcmena, when he had finished his grievous toils, made Hebe the child of great Zeus and goldshod Hera his shy wife in snowy Olympus. Happy he! For he has finished his great work",
+      "quote_sha256": "9407ef9ca0b3735acf6c10b8ba23ffe27c51c0e3f39b5030042f1792df05d8f5"
+    },
+    {
+      "question_id": "s04",
+      "predicate": "PARENT_OF",
+      "subject": "Autonoe",
+      "object": "Actaeon",
+      "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:3.4.4",
+      "start": 0,
+      "end": 141,
+      "quote": "Autonoe and Aristaeus had a son Actaeon, who was bred by Chiron to be a hunter and then afterwards was devoured on Cithaeron by his own dogs.",
+      "quote_sha256": "e15920635ef1ef65cf84df022020a9d2e7beac13158ff64bbd84fc630c9cd8e3"
+    },
+    {
+      "question_id": "s04",
+      "predicate": "PARENT_OF",
+      "subject": "Aristaeus",
+      "object": "Actaeon",
+      "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:3.4.4",
+      "start": 0,
+      "end": 141,
+      "quote": "Autonoe and Aristaeus had a son Actaeon, who was bred by Chiron to be a hunter and then afterwards was devoured on Cithaeron by his own dogs.",
+      "quote_sha256": "e15920635ef1ef65cf84df022020a9d2e7beac13158ff64bbd84fc630c9cd8e3"
+    },
+    {
+      "question_id": "s05",
+      "predicate": "PARENT_OF",
+      "subject": "Ariadne",
+      "object": "Thoas",
+      "passage_id": "pseudo_apollodorus_epitome_frazer_1921_xml:1.9",
+      "start": 364,
+      "end": 528,
+      "quote": "There Dionysus fell in love with Ariadne and carried her off; and having brought her to Lemnos he enjoyed her, and begat Thoas, Staphylus, Oenopion, and Peparethus.",
+      "quote_sha256": "48f471941b2178877f3851eff5232206e15d757f04000c9f3d2a9de769f1a4c9"
+    },
+    {
+      "question_id": "s07",
+      "predicate": "PARENT_OF",
+      "subject": "Prometheus",
+      "object": "Deucalion",
+      "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.7.2",
+      "start": 0,
+      "end": 35,
+      "quote": "And Prometheus had a son Deucalion.",
+      "quote_sha256": "b68c7bcd70fbd052779b5290c16b06f2ce20620e8bf7e1c4bdd2837cdbc27f43"
+    },
+    {
+      "question_id": "s08",
+      "predicate": "PARENT_OF",
+      "subject": "Echidna",
+      "object": "Sphinx",
+      "passage_id": "hesiod_theogony_perseus_xml:325",
+      "start": 48,
+      "end": 121,
+      "quote": "Echidna was subject in love to Orthus and brought forth the deadly Sphinx",
+      "quote_sha256": "c71ddc2ba5a2a7bc7aac2f3ab542a56c35be1c273edf7087fb1b5a15d9733ca5"
+    },
+    {
+      "question_id": "s09",
+      "predicate": "SPOUSE_OF",
+      "subject": "Deucalion",
+      "object": "Pyrrha",
+      "passage_id": "pseudo_apollodorus_library_frazer_1921_xml:1.7.2",
+      "start": 0,
+      "end": 91,
+      "quote": "And Prometheus had a son Deucalion. He reigning in the regions about Phthia, married Pyrrha",
+      "quote_sha256": "841c1e821b59af66fc171b57dfe4e06442ab3101469399e895cc1ba9d934d4ff"
+    }
+  ]
+}
