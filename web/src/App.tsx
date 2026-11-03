@@ -5,6 +5,7 @@ import HowItWorks from "./pages/HowItWorks";
 import Concepts from "./pages/Concepts";
 import GraphPage from "./pages/GraphPage";
 import Results from "./pages/Results";
+import CaseStudy from "./pages/CaseStudy";
 import Sources from "./pages/Sources";
 import Roadmap from "./pages/Roadmap";
 import About from "./pages/About";
@@ -16,6 +17,7 @@ const LINKS = [
   { to: "/graph", label: "Graph" },
   { to: "/concepts", label: "Concepts" },
   { to: "/results", label: "Results" },
+  { to: "/case-study", label: "Case study" },
   { to: "/sources", label: "Sources" },
   { to: "/roadmap", label: "Roadmap" },
   { to: "/about", label: "About" },
@@ -84,6 +86,7 @@ export default function App() {
           <Route path="/graph" element={<GraphPage />} />
           <Route path="/concepts" element={<Concepts />} />
           <Route path="/results" element={<Results />} />
+          <Route path="/case-study" element={<CaseStudy />} />
           <Route path="/sources" element={<Sources />} />
           <Route path="/roadmap" element={<Roadmap />} />
           <Route path="/about" element={<About />} />

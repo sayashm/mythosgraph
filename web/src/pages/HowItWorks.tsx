@@ -44,7 +44,7 @@ const STAGES: Stage[] = [
     sub: "Source → Document → Passage",
     body: "Format-specific parsers emit one shared schema. TEI notes become their own passages with a stable parent locator, and Frazer's footnotes in the scanned PDF are separated from the body text by font size.",
     facts: [
-      ["Passages", "2,665 (1,695 XML · 851 PDF · 119 TXT)"],
+      ["Passages", "2,756 (1,695 XML · 942 PDF · 119 TXT)"],
       ["Duplicates / empty", "0 / 0"],
       ["Tests", "error matrix: corrupt, empty, Unicode"],
     ],
@@ -61,16 +61,16 @@ const STAGES: Stage[] = [
     lane: LANES[0],
     title: "Clean + chunk",
     sub: "section-aware",
-    body: "Running headers and front matter are removed, each with a logged reason. Text is split along its own structure into chunks of at most 160 words with 32 words of overlap, and sentences are joined across PDF page breaks.",
+    body: "Running headers and front matter are removed, each with a logged reason. The chosen section-aware strategy splits text along its own structure into chunks of at most 160 words, and sentences are joined across PDF page breaks.",
     facts: [
       ["Chunks", "2,138"],
       ["Mixed note/body", "0 (fixed-size: 954)"],
-      ["Sentence-cut rate", "0.115"],
+      ["Sentence-cut rate", "0.137 after the Frazer footnote fix"],
     ],
     file: "data/chunks/chunk_manifest.json",
     code: `strategy        section_aware
 max_words       160
-overlap_words   32
+overlap_words   32 (fixed-size comparison only)
 chunk_id        ${medusa.context[0].chunk_id}
 references      ${medusa.context[0].references.join(", ")}
 quality gate    PASS (6 / 6 sources)`,
@@ -88,7 +88,7 @@ quality gate    PASS (6 / 6 sources)`,
     file: "src/mythosgraph/embeddings/store.py",
     code: `model      google/embeddinggemma-2 (pinned revision)
 device     mps   batch 8
-matrix     2,131 × 768 float32
+matrix     2,138 × 768 float32
 cache key  text_sha256 + model revision + config`,
   },
   {
@@ -97,7 +97,7 @@ cache key  text_sha256 + model revision + config`,
     sub: "768-d · cosine",
     body: "One collection in a Qdrant server running in Docker. Point IDs derive from chunk IDs, so re-indexing is idempotent. Counts, IDs, payloads and vectors are audited after every index run.",
     facts: [
-      ["Points", "2,131, no duplicates"],
+      ["Points", "2,138, no duplicates"],
       ["Search", "3–8 ms"],
       ["Body-only MRR@10", "0.782"],
     ],

@@ -10,10 +10,11 @@ interface Props {
   onTap?: (data: Record<string, unknown>) => void;
   pathIds?: string[];
   className?: string;
+  maxZoom?: number;
 }
 
 /** Thin React wrapper around a Cytoscape instance. */
-export default function CyGraph({ elements, style, layout, highlight, onTap, pathIds, className }: Props) {
+export default function CyGraph({ elements, style, layout, highlight, onTap, pathIds, className, maxZoom = 2.5 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const cyRef = useRef<Core | null>(null);
   const tapRef = useRef(onTap);
@@ -26,7 +27,7 @@ export default function CyGraph({ elements, style, layout, highlight, onTap, pat
       elements,
       style,
       minZoom: 0.3,
-      maxZoom: 2.5,
+      maxZoom,
       wheelSensitivity: 0.2,
     });
     cy.on("tap", "node, edge", (evt) => tapRef.current?.(evt.target.data()));

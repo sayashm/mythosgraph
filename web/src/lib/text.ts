@@ -1,6 +1,3 @@
-import { questions } from "../data";
-import type { PilotQuestion } from "../types";
-
 const STOP = new Set(
   "a an and are as at be by did do does for from had has have he her his how in is it its of on or she that the their them they this to was were what when where which who whom why with would according".split(
     " ",
@@ -9,26 +6,6 @@ const STOP = new Set(
 
 export function words(text: string): string[] {
   return (text.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) => w.length > 2 && !STOP.has(w));
-}
-
-/**
- * Finds the pilot question closest to free text by word overlap. The static
- * demo can only answer the 24 pilot questions; anything else needs the API.
- */
-export function matchQuestion(text: string): { q: PilotQuestion; score: number } | null {
-  const asked = new Set(words(text));
-  if (!asked.size) return null;
-  let best: { q: PilotQuestion; score: number } | null = null;
-  for (const q of questions) {
-    const qw = new Set(words(q.question));
-    let hit = 0;
-    asked.forEach((w) => {
-      if (qw.has(w)) hit += 1;
-    });
-    const score = hit / Math.max(asked.size, qw.size);
-    if (!best || score > best.score) best = { q, score };
-  }
-  return best;
 }
 
 export interface Segment {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import QuestionExplorer from "../components/QuestionExplorer";
 import { questions, stats } from "../data";
 
@@ -56,8 +57,8 @@ export default function Results() {
         <div className="eyebrow">Evaluation</div>
         <h1>What the experiments showed</h1>
         <p className="lead">
-          Every design choice so far was tested on this corpus and this laptop (Apple M1, 8 GB). The numbers below come from the
-          project's own benchmark reports, including where things went wrong.
+          These pilot and retrieval results come from the project's own benchmark reports. The later 60-question paired evaluation
+          and its limits are summarized in the <Link to="/case-study">case study</Link>.
         </p>
       </div>
 
@@ -82,7 +83,7 @@ export default function Results() {
             {stats.correct} / {stats.questions}
           </b>
           <span>pilot answers correct</span>
-          <small>manual review</small>
+          <small>coding-agent review</small>
         </div>
         <div className="metric">
           <b>9 / 9</b>
@@ -93,7 +94,7 @@ export default function Results() {
 
       <section>
         <h2>Answer pilot</h2>
-        <p className="muted">24 questions, gpt-5.4-mini, prompt answer-v3, six retrieved passages per question, every answer reviewed by hand.</p>
+        <p className="muted">24 questions, gpt-5.4-mini, prompt answer-v3, six retrieved passages per question, with coding-agent review of every answer.</p>
         <div className="grid grid-2" style={{ alignItems: "start" }}>
           <div className="table-wrap">
             <table>
@@ -141,8 +142,8 @@ export default function Results() {
             <h3>Errors by type</h3>
             <Bars rows={errors.map(([t, n]) => ({ label: t.replace(/_/g, " "), value: n, best: n === errors[0][1] }))} max={errors[0]?.[1] ?? 1} fmt={(v) => String(v)} />
             <p className="small muted" style={{ marginTop: 14, marginBottom: 0 }}>
-              The biggest failure is not the language model: the right passage was retrieved but ranked just outside the six
-              given to it. Next step: a reranker or hybrid keyword + vector retrieval.
+              Context selection missed useful retrieved passages in this pilot. The later paired run also found answer-meaning
+              and attribution errors. <Link to="/case-study">Read the full analysis →</Link>
             </p>
           </div>
         </div>

@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import AnswerView from "../components/AnswerView";
+import LiveQuestion from "../components/LiveQuestion";
 import { questions, stats } from "../data";
-import { matchQuestion } from "../lib/text";
 
 const SUGGESTED = ["a07", "a09", "a05", "a15", "o02"];
 
@@ -29,9 +29,7 @@ export default function Home() {
   const ask = (text: string) => {
     const t = text.trim();
     if (!t) return;
-    const m = matchQuestion(t);
-    if (m && m.score >= 0.5) setParams({ q: m.q.id });
-    else setParams({ ask: t });
+    setParams({ ask: t });
   };
 
   const submit = (e: FormEvent) => {
@@ -52,15 +50,15 @@ export default function Home() {
         placeholder="How did Perseus kill Medusa?"
         autoComplete="off"
         autoFocus={big}
+        maxLength={4000}
       />
       <button type="submit" className="btn">
-        Ask
+        Ask live
       </button>
     </form>
   );
 
   if (current || asked) {
-    const nearest = asked ? matchQuestion(asked) : null;
     return (
       <>
         <div className="ask-bar">
@@ -69,22 +67,7 @@ export default function Home() {
         {current ? (
           <AnswerView key={current.id} q={current} />
         ) : (
-          <div className="container" style={{ padding: "48px 24px 64px", maxWidth: 760 }}>
-            <div className="callout blue">
-              <b>This question is not in the demo set.</b> The public demo is a static site: it replays the 24 questions from the
-              evaluated pilot run, with their real answers and evidence. Live answers need the MythosGraph API, planned for Phase 9.
-            </div>
-            <h2 style={{ fontSize: 18, margin: "28px 0 12px" }}>Closest questions you can open</h2>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start" }}>
-              {[nearest?.q, ...questions.filter((x) => x.id !== nearest?.q.id).slice(0, 4)]
-                .filter(Boolean)
-                .map((x) => (
-                  <button key={x!.id} className="chip" onClick={() => setParams({ q: x!.id })}>
-                    {x!.question}
-                  </button>
-                ))}
-            </div>
-          </div>
+          <LiveQuestion key={asked} question={asked!} />
         )}
       </>
     );
@@ -100,10 +83,10 @@ export default function Home() {
           </span>
           <h1>Ask the Greek myths.</h1>
           <p className="lead">
-            Every answer is generated only from the ancient sources, with citations to the exact passage, the edition it comes from,
-            and the figures it connects.
+            Ask the local evidence-backed system a question. Inspect the answer, its cited passages, editions and any reviewed graph claims.
           </p>
           {form("ask-main", true)}
+          <p className="small muted" style={{ margin: "22px 0 0" }}>Or open a recorded pilot answer:</p>
           <div className="suggestions">
             {SUGGESTED.map((id) => {
               const x = questions.find((y) => y.id === id)!;
@@ -115,8 +98,7 @@ export default function Home() {
             })}
           </div>
           <p className="small muted" style={{ marginTop: 28 }}>
-            Demo of the evaluated pilot run: {stats.questions} questions with recorded answers. Questions outside the sources are
-            declined rather than guessed.
+            Live answers require the local API, Qdrant and a configured answer model. The {stats.questions} recorded pilot answers remain available above.
           </p>
         </section>
       </div>
@@ -126,22 +108,23 @@ export default function Home() {
           <div>
             <div className="eyebrow">01 · Retrieve</div>
             <h2>Semantic search over the texts</h2>
-            <p>The question is embedded and matched against {stats.chunks.toLocaleString()} passages in Qdrant. MRR@10 0.782 on 45 labelled questions.</p>
+            <p>The question is embedded and matched against {stats.chunks.toLocaleString()} indexed chunks in Qdrant. MRR@10 0.782 on 45 labelled questions.</p>
           </div>
           <div>
             <div className="eyebrow">02 · Generate</div>
             <h2>An answer from the evidence only</h2>
-            <p>The language model sees six passages and must cite them. If they do not answer the question, it says so.</p>
+            <p>The model uses selected evidence and must cite each supported statement. Missing evidence is reported explicitly.</p>
           </div>
           <div>
             <div className="eyebrow">03 · Verify</div>
             <h2>Citations you can check</h2>
-            <p>Each citation resolves to work, translator, edition and the exact passage, shown next to the answer.</p>
+            <p>Each citation resolves to a passage and its edition. Structural checks do not replace semantic review.</p>
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "center", gap: 24, flexWrap: "wrap", marginTop: 20, fontSize: 14 }}>
           <Link to="/architecture">See the full architecture →</Link>
           <Link to="/results">Pilot results and error log →</Link>
+          <Link to="/case-study">Read the case study →</Link>
         </div>
       </div>
     </>

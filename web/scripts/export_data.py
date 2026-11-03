@@ -144,8 +144,14 @@ def spot(text: str, index: dict) -> list[dict]:
 
 
 def export_questions(chunks: dict, index: dict, sources: dict) -> list[dict]:
-    questions = {q["question"]: q for q in load_json(ROOT / "data/eval/pilot_questions.json")["questions"]}
-    reviews = {r["question"]: r for r in load_json(ROOT / "data/eval/pilot_review.json")["reviews"]}
+    questions = {
+        q["question"]: q
+        for q in load_json(ROOT / "data/eval/pilot_questions.json")["questions"]
+    }
+    reviews = {
+        r["question"]: r
+        for r in load_json(ROOT / "data/eval/pilot_review.json")["reviews"]
+    }
     out = []
     for line in PILOT_RUN.read_text(encoding="utf-8").splitlines():
         run = json.loads(line)
@@ -251,7 +257,9 @@ def export_claims(registry: dict) -> list[dict]:
                 {
                     "subject": subject,
                     "subject_surface": c["subject"],
-                    "subject_type": types.get(subject, SPOTTED_NAMES.get(subject, "Person")),
+                    "subject_type": types.get(
+                        subject, SPOTTED_NAMES.get(subject, "Person")
+                    ),
                     "predicate": c["predicate"],
                     "object": obj,
                     "object_surface": c["object"],
@@ -287,7 +295,9 @@ def main() -> None:
         },
     }
     for name, data in files.items():
-        (OUT / name).write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        (OUT / name).write_text(
+            json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
         print(f"wrote {OUT / name}")
 
 

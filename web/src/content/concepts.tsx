@@ -68,7 +68,7 @@ export const CONCEPTS: Concept[] = [
       </>
     ),
     oursPoints: [
-      "2,665 passages: 1,695 XML, 851 PDF, 119 TXT",
+      "2,756 passages: 1,695 XML, 942 PDF, 119 TXT",
       "TEI notes become their own passages with a stable parent locator",
       "A deterministic audit checks raw hash → source → document → passage",
     ],
@@ -176,7 +176,7 @@ export const CONCEPTS: Concept[] = [
         carries references but not the text itself.
       </>
     ),
-    oursPoints: ["2,131 points, 0 duplicates, audited counts and vectors", "3–8 ms per search", "Body-only filter raises MRR@10 from 0.738 to 0.782"],
+    oursPoints: ["2,138 points, 0 duplicates, audited counts and vectors", "3–8 ms per search", "Body-only filter raises MRR@10 from 0.738 to 0.782"],
   },
   {
     id: "rag",
@@ -333,7 +333,7 @@ export const CONCEPTS: Concept[] = [
       </>
     ),
     points: ["Entity linking finds the figures in the question", "Graph retrieval through fixed Cypher templates", "Context fusion with deduplication and a length budget"],
-    ours: <>Built in Phase 7 as a Python pipeline with a validated JSON contract. The project does not assume Hybrid wins; Phase 8 will compare all three on the same benchmark.</>,
+    ours: <>Built in Phase 7 as a Python pipeline with a validated JSON contract. Phase 8 compared all three routes on the same benchmark; the graph had no approved claims, so that run did not establish a Hybrid advantage.</>,
     oursPoints: ["Routes: relational, narrative or hybrid; graph-first with an audited vector fallback", "Fusion within explicit character and item budgets", "Response schema 1.0: Answer, Sources, Entities, Relationships, Conflicts"],
   },
   {

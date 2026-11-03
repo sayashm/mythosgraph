@@ -1,25 +1,38 @@
 # MythosGraph website
 
-Front-end showcase for MythosGraph (Vite + React + TypeScript, Cytoscape.js), light and dark themes.
-It is static: all data comes from JSON exported from local project runs.
+Front-end for MythosGraph (Vite + React + TypeScript, Cytoscape.js), light and dark themes.
+The Ask form uses the local FastAPI service; recorded pilot answers and the other showcase pages use exported JSON.
 
 ## Run
 
 ```bash
-python3 web/scripts/export_data.py   # from the repo root: refresh src/data/*.json
-npm --prefix web install
+npm --prefix web ci
+npm --prefix web run build
 npm --prefix web run dev             # http://localhost:5173
 ```
+
+The recorded pilot pages work from tracked `src/data/*.json` without local
+databases. `web/scripts/export_data.py` is only for regenerating those exports
+when the original ignored pilot run and corpus are present. For a fresh
+checkout and live answers, follow the [complete local run guide](../docs/phase9_local_run.md).
+Start the API on `127.0.0.1:8000` using [the API guide](../docs/phase9_api.md).
+Vite proxies `/api` to it. A deployed site needs a same-origin `/api` proxy;
+using `VITE_API_BASE_URL` for another origin also requires API CORS changes.
+See [the UI guide](../docs/phase9_ui.md) and
+[live error-state guide](../docs/phase9_errors.md). The live question view
+distinguishes unsupported answers from unavailable search, graph and model
+services; browser requests have a two-minute deadline and manual retry.
 
 ## Pages
 
 | Route | What it shows |
 |---|---|
-| `/` | Ask box. A question is matched to the 24 recorded pilot questions (`?q=a07`); the answer view shows the answer with citations, an evidence graph, and the cited passages with supporting sentences highlighted. Unmatched questions (`?ask=…`) explain that live answers need the API |
+| `/` | Typed questions (`?ask=…`) call the live API and show the checked answer, citations, source editions and an interactive [live evidence graph](../docs/phase9_graph.md). Suggested examples (`?q=a07`) replay the 24 recorded pilot questions with coding-agent review labels and their separate pilot evidence graph |
 | `/architecture` | Three-lane pipeline; each stage shows facts and a real artifact for "How did Perseus kill Medusa?" |
-| `/graph` | The 22 reviewed family claims as a graph, with multi-hop paths and passage evidence |
+| `/graph` | The 22 hand-labelled extraction-pilot family claims as a graph, with multi-hop paths and passage evidence; these are not accepted Neo4j claims |
 | `/concepts` | Terminology: theory plus how MythosGraph uses it |
 | `/results` | Key numbers, answer pilot, browser for all 24 reviewed answers, embedding benchmark, chunking comparison, extraction pilot |
+| `/case-study` | Phase 9 case study: problem, hypothesis, design decisions, paired 60-question results, extraction comparison and limitations |
 | `/sources` | The six editions, licences, and further reading |
 | `/roadmap` | Phases 0–9 and their status |
 | `/about` | Author page; edit `src/content/about.ts` |

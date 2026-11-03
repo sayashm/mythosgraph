@@ -85,7 +85,7 @@ export default function Sources() {
               {sources
                 .filter((s) => s.work === w.work)
                 .map((s) => (
-                  <div className="card" key={s.source_id} style={{ padding: 18 }}>
+                  <div className="card" id={s.source_id} key={s.source_id} style={{ padding: 18, scrollMarginTop: 80 }}>
                     <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
                       <b style={{ fontSize: 16 }}>{s.title}</b>
                       <span className="pill accent">{s.format.toUpperCase()}</span>
