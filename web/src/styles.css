@@ -931,6 +931,53 @@ section {
 
 /* ---------- graphs ---------- */
 
+.graph-query-form {
+  margin-bottom: 24px;
+}
+
+.graph-query-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.graph-query-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.graph-query-controls .search {
+  height: 44px;
+}
+
+.graph-query-controls .btn {
+  flex: none;
+}
+
+.graph-query-form .small {
+  margin: 10px 0 0;
+}
+
+.graph-explorer-state,
+.graph-explorer-metrics,
+.graph-explorer-notice {
+  margin-bottom: 20px;
+}
+
+.graph-explorer-notice p {
+  margin: 0;
+}
+
+.graph-explorer-notice p + p {
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .graph-query-controls {
+    flex-direction: column;
+  }
+}
+
 .graph-panel {
   border: 1px solid var(--line);
   border-radius: var(--radius);

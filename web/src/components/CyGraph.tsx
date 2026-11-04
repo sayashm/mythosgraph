@@ -40,8 +40,14 @@ export default function CyGraph({ elements, style, layout, highlight, onTap, pat
     // Run the layout by hand so an animated layout can be stopped on unmount.
     const run = cy.layout(layout);
     run.run();
+    const resizeObserver = new ResizeObserver(() => {
+      cy.resize();
+      cy.fit(cy.elements(), 30);
+    });
+    resizeObserver.observe(ref.current);
     cyRef.current = cy;
     return () => {
+      resizeObserver.disconnect();
       run.stop();
       cy.destroy();
       cyRef.current = null;

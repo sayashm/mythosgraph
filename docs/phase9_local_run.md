@@ -187,7 +187,8 @@ services.
 When you submit a typed question, the first request loads the local encoder
 and may be slow. The page shows the checked answer, selected passages and
 edition citations. Its live graph uses only accepted claims returned by
-`/ask`; the separate `/graph` page is a hand-checked pilot showcase. See
+`/ask`. The `/graph` page searches the local corpus without an answer-model
+call and displays any accepted claims returned by `/explore`. See
 [API details](phase9_api.md) and [error states](phase9_errors.md).
 
 ## Stop and troubleshoot

@@ -38,7 +38,7 @@ function responseError(status: number, body: unknown): LiveRequestError {
     : `The answer service returned HTTP ${status}. Try again after checking the API.`);
 }
 
-export async function askLive(question: string, signal: AbortSignal, timeoutMs = ASK_TIMEOUT_MS): Promise<LiveAnswer> {
+async function requestLive(endpoint: "ask" | "explore", question: string, signal: AbortSignal, timeoutMs = ASK_TIMEOUT_MS): Promise<LiveAnswer> {
   const request = new AbortController();
   const cancel = () => request.abort();
   if (signal.aborted) request.abort();
@@ -51,7 +51,7 @@ export async function askLive(question: string, signal: AbortSignal, timeoutMs =
   let response: Response;
   let body: unknown;
   try {
-    response = await fetch(`${BASE}/ask`, {
+    response = await fetch(`${BASE}/${endpoint}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question }),
@@ -84,4 +84,12 @@ export async function askLive(question: string, signal: AbortSignal, timeoutMs =
     throw new LiveRequestError("response", "The API returned an unexpected answer format.");
   }
   return body as LiveAnswer;
+}
+
+export function askLive(question: string, signal: AbortSignal, timeoutMs = ASK_TIMEOUT_MS): Promise<LiveAnswer> {
+  return requestLive("ask", question, signal, timeoutMs);
+}
+
+export function exploreLive(question: string, signal: AbortSignal, timeoutMs = ASK_TIMEOUT_MS): Promise<LiveAnswer> {
+  return requestLive("explore", question, signal, timeoutMs);
 }

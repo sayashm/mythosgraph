@@ -36,7 +36,7 @@ function markedText(text: string, quotes: string[]) {
   return parts;
 }
 
-function SourceCard({ source, answer, hot }: { source: LiveSource; answer: LiveAnswer; hot: boolean }) {
+export function SourceCard({ source, answer, hot }: { source: LiveSource; answer: LiveAnswer; hot: boolean }) {
   const quotes = answer.Answer.statements.flatMap((statement) =>
     statement.support_quotes.filter((quote) => quote.label === source.label).map((quote) => quote.text),
   );
@@ -269,7 +269,7 @@ export default function LiveAnswerView({ answer, onRetry }: { answer: LiveAnswer
           <div>Vector: {answer.Retrieval.upstream_status.vector ?? "not checked"}</div>
           <div>Graph: {answer.Retrieval.upstream_status.graph ?? "not checked"}</div>
           <p className="muted" style={{ margin: "10px 0 0" }}>
-            The <Link to="/graph">pilot family graph</Link> is a separate, hand-checked showcase; its edges are not live approved claims.
+            <Link to={`/graph?q=${encodeURIComponent(answer.question)}`}>Explore this question&apos;s source evidence</Link> without an answer-model call.
           </p>
         </div>
       </aside>

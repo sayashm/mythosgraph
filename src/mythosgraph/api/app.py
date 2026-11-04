@@ -21,7 +21,7 @@ from mythosgraph.extraction.entity_resolution import load_entity_registry
 from mythosgraph.graph.connection import Neo4jConfig, connect
 from mythosgraph.graph.queries import prepare_query, query_graph
 from mythosgraph.hybrid.answer_generation import HybridOpenAIClient
-from mythosgraph.hybrid.pipeline import answer_hybrid
+from mythosgraph.hybrid.pipeline import answer_hybrid, explore_hybrid
 from mythosgraph.hybrid.vector_retrieval import VectorRetriever
 from mythosgraph.retrieval.qdrant_store import DEFAULT_QDRANT_URL
 
@@ -141,6 +141,18 @@ class ApiService:
                     database=database,
                 )
 
+    def explore(self, question: str) -> dict:
+        """Search the same reviewed graph and corpus without a model call."""
+        with self._ask_lock:
+            with self.graph(required=False) as (driver, database):
+                return explore_hybrid(
+                    question,
+                    self.registry,
+                    self.vector(),
+                    driver,
+                    database=database,
+                )
+
     def relations(self, entity_id: str, relation: Relation, limit: int) -> dict:
         prepare_query(relation, entity_id, limit)
         if entity_id not in self.registry.identities:
@@ -185,6 +197,13 @@ def create_app(service: ApiService | None = None) -> FastAPI:
             raise HTTPException(
                 status_code=502, detail="The answer model is unavailable."
             ) from exc
+
+    @app.post("/explore")
+    def explore(request: AskRequest):
+        try:
+            return service.explore(request.question)
+        except ServiceUnavailable as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     @app.get("/entities/{entity_id}")
     def entity(entity_id: str):

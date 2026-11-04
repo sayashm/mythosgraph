@@ -118,7 +118,7 @@ function graphStyle(c: (typeof GRAPH_COLORS)["light"]): Stylesheet[] {
   ];
 }
 
-export default function LiveEvidenceGraph({ answer, onSelectEvidence }: { answer: LiveAnswer; onSelectEvidence: (label: string) => void }) {
+export default function LiveEvidenceGraph({ answer, onSelectEvidence, mode = "answer" }: { answer: LiveAnswer; onSelectEvidence: (label: string) => void; mode?: "answer" | "explore" }) {
   const theme = useTheme();
   const elements = useMemo(() => graphElements(answer), [answer]);
   const [selection, setSelection] = useState<Selection | null>(null);
@@ -158,7 +158,7 @@ export default function LiveEvidenceGraph({ answer, onSelectEvidence }: { answer
     <section className="live-section" aria-label="Live evidence graph">
       <div className="graph-panel">
         <div className="panel-head">
-          <h2>Live evidence graph</h2>
+          <h2>{mode === "explore" ? "Source evidence graph" : "Live evidence graph"}</h2>
           <span className="small muted">select a passage, claim, entity or account link</span>
         </div>
         {answer.Sources.length > 0 ? (
@@ -176,17 +176,17 @@ export default function LiveEvidenceGraph({ answer, onSelectEvidence }: { answer
               />
             </div>
             <div className="graph-legend">
-              <span><i className="legend-box cited" /> cited passage</span>
+              <span><i className={mode === "explore" ? "legend-box" : "legend-box cited"} /> {mode === "explore" ? "retrieved passage" : "cited passage"}</span>
               <span><i className="legend-sq" /> edition</span>
               {answer.Relationships.length > 0 && <span><i className="dot" style={{ background: GRAPH_COLORS[theme].accent }} /> accepted claim</span>}
               {answer.Conflicts.length > 0 && <span><i className="legend-line conflict" /> reviewed account link</span>}
             </div>
           </>
         ) : (
-          <p className="live-graph-empty">No passage or approved claim was selected, so there is no evidence graph for this answer.</p>
+          <p className="live-graph-empty">No passage or approved claim was selected, so there is no evidence graph for this {mode === "explore" ? "search" : "answer"}.</p>
         )}
         {answer.Sources.length > 0 && answer.Relationships.length === 0 && (
-          <p className="live-graph-note">This response has text evidence only. No accepted family claim was retrieved.</p>
+          <p className="live-graph-note">This {mode === "explore" ? "search" : "response"} has text evidence only. No accepted family claim was retrieved.</p>
         )}
         {paths.length > 0 && (
           <div className="live-graph-paths">

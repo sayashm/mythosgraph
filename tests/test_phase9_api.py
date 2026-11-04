@@ -1,5 +1,6 @@
 """HTTP boundaries for the Phase 9.1 local API."""
 
+import hashlib
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -15,6 +16,37 @@ ROOT = Path(__file__).resolve().parents[1]
 class EmptyRetriever:
     def retrieve(self, question, *, top_k=20, source_ids=None):
         return {"status": "empty", "results": [], "top_k": top_k}
+
+
+class OnePassageRetriever:
+    def retrieve(self, question, *, top_k=20, source_ids=None):
+        text = "Rhea bore Zeus to Cronus."
+        return {
+            "status": "evidence",
+            "top_k": top_k,
+            "results": [
+                {
+                    "rank": 1,
+                    "score": 0.9,
+                    "chunk_id": "chunk:test",
+                    "source_id": "hesiod_theogony_perseus_xml",
+                    "text": text,
+                    "text_sha256": hashlib.sha256(text.encode()).hexdigest(),
+                    "citation": {
+                        "display": "Hesiod, Theogony, line 453",
+                        "source": {"source_id": "hesiod_theogony_perseus_xml"},
+                        "references": ["Theogony line 453"],
+                        "passages": [
+                            {
+                                "passage_id": "passage:test",
+                                "reference": "Theogony line 453",
+                                "quote": text,
+                            }
+                        ],
+                    },
+                }
+            ],
+        }
 
 
 @contextmanager
@@ -93,3 +125,28 @@ def test_ask_model_timeout_is_distinct_from_missing_evidence(monkeypatch):
         response = client.post("/ask", json={"question": "Who are parents of Zeus?"})
     assert response.status_code == 504
     assert response.json() == {"detail": "The answer model timed out."}
+
+
+def test_explore_returns_live_passage_without_answer_model(monkeypatch):
+    service = ApiService(ROOT)
+    monkeypatch.setattr(service, "vector", lambda: OnePassageRetriever())
+    monkeypatch.setattr(service, "graph", no_graph)
+    monkeypatch.setattr(
+        service._llm,
+        "generate",
+        lambda *_args: (_ for _ in ()).throw(AssertionError("model called")),
+    )
+    with TestClient(create_app(service)) as client:
+        response = client.post(
+            "/explore", json={"question": "Who are the parents of Zeus?"}
+        )
+        assert response.status_code == 200
+        record = response.json()
+        assert record["Sources"][0]["data"]["origins"][0]["citation"][
+            "display"
+        ].endswith("line 453")
+        assert record["Sources"][0]["kind"] == "vector"
+        assert record["Generation"]["model"] is None
+        assert record["Answer"]["statements"] == []
+        assert record["Retrieval"]["upstream_status"]["graph"] == "graph_unavailable"
+        assert client.post("/explore", json={"question": "  "}).status_code == 422

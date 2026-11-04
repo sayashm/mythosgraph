@@ -25,11 +25,12 @@ one author's complete genealogy.
 
 When the response has only vector evidence, the graph shows the question,
 passages and editions and explicitly says no accepted family claim was
-retrieved. With no selected evidence it shows an empty state. The separate
-`/graph` page still demonstrates the hand-checked extraction pilot; those
-edges are not silently used as live approved claims. The deployed Neo4j
-catalog currently has no approved family claims, so the vector-only state is
-the expected live view until semantic review and import occur.
+retrieved. With no selected evidence it shows an empty state. The `/graph`
+page now calls `/explore` to search the local corpus and approved graph claims
+without generating an answer or charging an answer model. It reuses the same
+checked evidence graph and source cards as the live answer. The last recorded
+Neo4j catalog had no approved family claims, so a text-only graph is expected
+until semantic review and import occur.
 
 ## Verification
 
@@ -38,3 +39,9 @@ checks used a local mock response with three synthetic claims, a reviewed
 alternative-account link and a two-step path. They confirmed path selection,
 opening each account's evidence, the vector-only display, and the empty
 state. No paid model call or new claim approval was involved.
+
+The `/graph` explorer was also checked against the local 2,138-point Qdrant
+index. Searching for Perseus and Medusa returned four selected passage units
+from two editions; the XML passage text and edition reference opened from the
+graph. The response recorded `Generation.model = null` and no approved family
+claims. The API test checks that `/explore` never invokes the answer client.

@@ -37,8 +37,9 @@ shown only when at least one displayed edition permits it.
 `Entities` and `Relationships` come only from accepted graph claims. Names
 recognized by the question linker appear in a separate area and do not imply
 a family relation. Phase 9.3 adds a [live evidence graph](phase9_graph.md) to
-the answer view. The site's `/graph` page remains a hand-checked pilot
-showcase rather than a live view of the approved Neo4j graph.
+the answer view. The site's `/graph` page now searches the same local evidence
+without an answer-model call; approved claims appear only when the live graph
+returns them.
 
 ## Verification
 

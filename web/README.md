@@ -29,7 +29,7 @@ services; browser requests have a two-minute deadline and manual retry.
 |---|---|
 | `/` | Typed questions (`?ask=…`) call the live API and show the checked answer, citations, source editions and an interactive [live evidence graph](../docs/phase9_graph.md). Suggested examples (`?q=a07`) replay the 24 recorded pilot questions with coding-agent review labels and their separate pilot evidence graph |
 | `/architecture` | Three-lane pipeline; each stage shows facts and a real artifact for "How did Perseus kill Medusa?" |
-| `/graph` | The 22 hand-labelled extraction-pilot family claims as a graph, with multi-hop paths and passage evidence; these are not accepted Neo4j claims |
+| `/graph` | Live, model-free search of the local corpus: question → selected passages → editions, with approved Neo4j claims only when available |
 | `/concepts` | Terminology: theory plus how MythosGraph uses it |
 | `/results` | Key numbers, answer pilot, browser for all 24 reviewed answers, embedding benchmark, chunking comparison, extraction pilot |
 | `/case-study` | Phase 9 case study: problem, hypothesis, design decisions, paired 60-question results, extraction comparison and limitations |
@@ -45,5 +45,6 @@ services; browser requests have a two-minute deadline and manual retry.
   (unverified or non-commercial licences) appear by reference only.
 - Highlighted "supporting" sentences are chosen by word overlap with the answer text that cites
   the passage; they are an approximation, not stored evidence spans.
-- Figures in the evidence graph are name mentions spotted in the passages, not resolved
-  entities. The family graph uses the hand-written extraction pilot labels, not the Neo4j graph.
+- Figures in the recorded pilot answer graph are name mentions spotted in passages,
+  not resolved entities. The live `/graph` explorer uses `/api/explore`; family
+  links come only from approved Neo4j claims returned by that request.

@@ -1,254 +1,152 @@
-import { useMemo, useState } from "react";
-import type { ElementDefinition, LayoutOptions, Stylesheet } from "cytoscape";
-import CyGraph from "../components/CyGraph";
-import { TYPE_COLORS, TYPE_LABELS, claims, sourceShort } from "../data";
-import { GRAPH_COLORS, useTheme } from "../theme";
-import type { Claim } from "../types";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import LiveEvidenceGraph from "../components/LiveEvidenceGraph";
+import { SourceCard } from "../components/LiveAnswerView";
+import { exploreLive, LiveRequestError } from "../lib/liveApi";
+import type { LiveAnswer } from "../types";
 
-const PRED_COLORS: Record<Claim["predicate"], string> = {
-  PARENT_OF: "#2563eb",
-  SPOUSE_OF: "#f59e0b",
-  SIBLING_OF: "#10b981",
-};
+const DEFAULT_QUESTION = "How did Perseus kill Medusa?";
 
-function graphStyle(c: (typeof GRAPH_COLORS)["light"]): Stylesheet[] {
-  return [
-    {
-      selector: "node",
-      style: {
-        label: "data(label)",
-        "background-color": "data(color)",
-        width: 16,
-        height: 16,
-        color: c.text,
-        "font-family": "Inter, sans-serif",
-        "font-size": 11,
-        "text-valign": "bottom",
-        "text-margin-y": 5,
-      },
-    },
-    {
-      selector: "edge",
-      style: {
-        width: 1.5,
-        "line-color": "data(color)",
-        "target-arrow-color": "data(color)",
-        "curve-style": "bezier",
-        label: "data(short)",
-        "font-size": 9,
-        "font-family": "JetBrains Mono, monospace",
-        color: c.muted,
-        "text-rotation": "autorotate",
-        "text-background-color": c.sub,
-        "text-background-opacity": 1,
-        "text-background-padding": "2px",
-      },
-    },
-    { selector: "edge[pred = 'PARENT_OF']", style: { "target-arrow-shape": "triangle", "arrow-scale": 0.8 } },
-    { selector: "edge[pred = 'SPOUSE_OF']", style: { "line-style": "dashed" } },
-    { selector: ".faded", style: { opacity: 0.12 } },
-    { selector: "node.path", style: { "border-width": 3, "border-color": c.text } },
-    { selector: "edge.path", style: { width: 4, opacity: 1 } },
-    { selector: "node.hot", style: { "border-width": 3, "border-color": c.text } },
-  ];
-}
-
-/** Breadth-first shortest path over claims, ignoring direction. */
-function shortestPath(from: string, to: string): Claim[] | null {
-  const adj = new Map<string, { next: string; claim: Claim }[]>();
-  for (const c of claims) {
-    if (!adj.has(c.subject)) adj.set(c.subject, []);
-    if (!adj.has(c.object)) adj.set(c.object, []);
-    adj.get(c.subject)!.push({ next: c.object, claim: c });
-    adj.get(c.object)!.push({ next: c.subject, claim: c });
-  }
-  const prev = new Map<string, { node: string; claim: Claim }>();
-  const seen = new Set([from]);
-  const queue = [from];
-  while (queue.length) {
-    const n = queue.shift()!;
-    if (n === to) break;
-    for (const { next, claim } of adj.get(n) ?? []) {
-      if (seen.has(next)) continue;
-      seen.add(next);
-      prev.set(next, { node: n, claim });
-      queue.push(next);
-    }
-  }
-  if (!seen.has(to) || from === to) return null;
-  const path: Claim[] = [];
-  let cur = to;
-  while (cur !== from) {
-    const p = prev.get(cur)!;
-    path.unshift(p.claim);
-    cur = p.node;
-  }
-  return path;
-}
-
-function describe(c: Claim) {
-  const verb = c.predicate === "PARENT_OF" ? "is a parent of" : c.predicate === "SPOUSE_OF" ? "is the spouse of" : "is a sibling of";
-  return `${c.subject} ${verb} ${c.object}`;
-}
-
-function highlightQuote(text: string, words: string[]) {
-  const re = new RegExp(`\\b(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "g");
-  return text.split(re).map((part, i) =>
-    words.includes(part) ? (
-      <mark key={i} style={{ background: "var(--hl)", color: "var(--hl-text)", borderRadius: 3, padding: "0 2px" }}>
-        {part}
-      </mark>
-    ) : (
-      part
-    ),
-  );
-}
+type State =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; evidence: LiveAnswer };
 
 export default function GraphPage() {
-  const [selected, setSelected] = useState<number | null>(0);
-  const [from, setFrom] = useState("Alcmena");
-  const [to, setTo] = useState("Hephaestus");
+  const [params, setParams] = useSearchParams();
+  const paramQuestion = params.get("q")?.trim() || DEFAULT_QUESTION;
+  const [draft, setDraft] = useState(paramQuestion);
+  const [question, setQuestion] = useState(paramQuestion);
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<State>({ status: "loading" });
+  const [hot, setHot] = useState<string | null>(null);
 
-  const names = useMemo(() => [...new Set(claims.flatMap((c) => [c.subject, c.object]))].sort(), []);
-  const path = useMemo(() => shortestPath(from, to), [from, to]);
+  useEffect(() => {
+    if (paramQuestion !== question) {
+      setDraft(paramQuestion);
+      setQuestion(paramQuestion);
+      setHot(null);
+      setState({ status: "loading" });
+    }
+  }, [paramQuestion, question]);
 
-  const elements = useMemo(() => {
-    const els: ElementDefinition[] = [];
-    const types = new Map<string, string>();
-    claims.forEach((c) => {
-      types.set(c.subject, c.subject_type);
-      types.set(c.object, c.object_type);
-    });
-    for (const [name, t] of types) els.push({ data: { id: name, label: name, color: TYPE_COLORS[t] } });
-    claims.forEach((c, i) =>
-      els.push({
-        data: {
-          id: `c${i}`,
-          idx: i,
-          source: c.subject,
-          target: c.object,
-          pred: c.predicate,
-          color: PRED_COLORS[c.predicate],
-          short: c.predicate.replace("_OF", "").toLowerCase(),
-        },
-      }),
-    );
-    return els;
-  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    exploreLive(question, controller.signal)
+      .then((evidence) => {
+        if (!controller.signal.aborted) setState({ status: "ready", evidence });
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setState({
+          status: "error",
+          message: error instanceof LiveRequestError ? error.message : "The local evidence service could not be read.",
+        });
+      });
+    return () => controller.abort();
+  }, [question, attempt]);
 
-  const claim = selected !== null ? claims[selected] : null;
-  const pathIds = new Set((path ?? []).map((c) => `c${claims.indexOf(c)}`));
+  const search = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const next = draft.trim();
+    if (!next) return;
+    setParams({ q: next });
+    setQuestion(next);
+    setHot(null);
+    setState({ status: "loading" });
+    setAttempt((value) => value + 1);
+  };
+
+  const focus = (label: string) => {
+    setHot(label);
+    document.getElementById("src-" + label)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const evidence = state.status === "ready" ? state.evidence : null;
+  const passages = evidence?.Sources.filter((source) => source.kind === "vector").length ?? 0;
+  const claims = evidence?.Relationships.length ?? 0;
+  const graphStatus = evidence?.Retrieval.upstream_status.graph;
+  const graphUnavailable = evidence?.Retrieval.upstream_status.graph === "graph_unavailable";
+  const textUnavailable = evidence?.Retrieval.upstream_status.vector === "vector_unavailable";
+  const editionIds = new Set(evidence?.Sources.flatMap((source) => source.kind === "graph"
+    ? [source.data.source.source_id]
+    : source.data.origins.map((origin) => origin.citation.source.source_id)) ?? []);
 
   return (
-    <div className="container">
+    <div className="container graph-explorer">
       <div className="page-head">
-        <div className="eyebrow">Phase 5 · knowledge extraction pilot</div>
-        <h1>The family graph</h1>
+        <div className="eyebrow">Live corpus · evidence explorer</div>
+        <h1>Explore the source graph</h1>
         <p className="lead">
-          Every edge here is a <b>claim</b>, not a fact: one relation stated in one passage of one edition. These are the 22
-          hand-checked claims from the extraction pilot, after entity resolution (Hercules → Heracles, Sky → Uranus, Earth → Gaia).
-          The Neo4j graph and its queries are built (Phase 6); reviewed claims like these are what it is waiting to import.
+          Search the local mythology corpus and inspect how passages connect to their editions. Reviewed family claims appear
+          only when the live graph has accepted evidence for your question.
         </p>
       </div>
 
-      <div className="graph-layout">
-        <div>
-          <div className="graph-panel">
-            <div className="graph-box tall">
-              <PathGraph elements={elements} pathIds={pathIds} onTap={(d) => typeof d.idx === "number" && setSelected(d.idx)} />
-              <div className="graph-hint">click an edge to see its evidence</div>
-            </div>
-            <div className="graph-legend">
-              {Object.entries(PRED_COLORS).map(([p, c]) => (
-                <span key={p}>
-                  <i className="dot" style={{ background: c, borderRadius: 2 }} /> {p}
-                </span>
-              ))}
-              {Object.entries(TYPE_LABELS).map(([t, l]) => (
-                <span key={t}>
-                  <i className="dot" style={{ background: TYPE_COLORS[t] }} /> {l}
-                </span>
-              ))}
-            </div>
-          </div>
+      <form className="graph-query-form card" onSubmit={search}>
+        <label htmlFor="graph-query">Ask about a figure, relationship or account</label>
+        <div className="graph-query-controls">
+          <input
+            id="graph-query"
+            className="search"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            maxLength={4000}
+            required
+          />
+          <button type="submit" className="btn">Search evidence</button>
         </div>
+        <p className="small muted">This search reads the local Qdrant index and approved Neo4j claims when available. It does not call an answer model.</p>
+      </form>
 
-        <aside style={{ display: "grid", gap: 16 }}>
-          <div className="card">
-            <div className="eyebrow">Multi-hop path</div>
-            <p className="small muted" style={{ marginTop: 0 }}>
-              How are two figures connected? The same idea as the Phase 6 traversal queries, run here in the browser.
-            </p>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-              <select className="search" value={from} onChange={(e) => setFrom(e.target.value)}>
-                {names.map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-              <select className="search" value={to} onChange={(e) => setTo(e.target.value)}>
-                {names.map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </div>
-            {path ? (
-              <ol style={{ paddingLeft: 18, margin: "8px 0 0", fontSize: ".9rem" }}>
-                {path.map((c) => (
-                  <li key={claims.indexOf(c)} style={{ marginBottom: 6 }}>
-                    <a href="#evidence" onClick={() => setSelected(claims.indexOf(c))}>
-                      {describe(c)}
-                    </a>{" "}
-                    <span className="muted small">({c.reference})</span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="small muted" style={{ marginBottom: 0 }}>
-                {from === to ? "Pick two different figures." : "No path in the pilot claims. The graph has disconnected families, which is honest: the sources were not mined for every link yet."}
-              </p>
-            )}
+      {state.status === "loading" && (
+        <div className="card graph-explorer-state" role="status">
+          Searching the source corpus… The first search may take longer while the local embedding model loads.
+        </div>
+      )}
+      {state.status === "error" && (
+        <div className="callout warn graph-explorer-state" role="alert">
+          <b>Evidence search is unavailable</b>
+          <p>{state.message}</p>
+          <button className="btn ghost sm" type="button" onClick={() => { setState({ status: "loading" }); setAttempt((value) => value + 1); }}>Try again</button>
+        </div>
+      )}
+
+      {evidence && (
+        <>
+          <div className="metrics graph-explorer-metrics">
+            <div className="metric"><b>{passages}</b><span>selected passages</span><small>from the current corpus</small></div>
+            <div className="metric"><b>{claims}</b><span>selected family claims</span><small>approved evidence only</small></div>
+            <div className="metric"><b>{editionIds.size}</b><span>source editions</span><small>linked to selected evidence</small></div>
           </div>
-
-          {claim && (
-            <div className="card fade-in" id="evidence" key={selected}>
-              <div className="eyebrow">Claim evidence</div>
-              <h3 style={{ marginBottom: 6 }}>
-                {claim.subject} <span style={{ color: PRED_COLORS[claim.predicate], fontFamily: "var(--mono)", fontSize: ".8rem" }}>{claim.predicate}</span>{" "}
-                {claim.object}
-              </h3>
-              <div className="small muted" style={{ marginBottom: 10 }}>
-                {claim.reference} · {sourceShort(claim.source_id)}
-                {(claim.subject_surface !== claim.subject || claim.object_surface !== claim.object) && (
-                  <>
-                    <br />
-                    Text says: “{claim.subject_surface}”, “{claim.object_surface}” → resolved
-                  </>
-                )}
-              </div>
-              {claim.passage_text && (
-                <div className="passage-text" style={{ maxHeight: 220 }}>
-                  {highlightQuote(claim.passage_text, [claim.subject_surface, claim.object_surface])}
-                </div>
-              )}
+          {(graphUnavailable || textUnavailable) && (
+            <div className="callout warn graph-explorer-notice" role="status">
+              {graphUnavailable && <p>Neo4j is unavailable, so approved family claims could not be checked. Retrieved text remains visible below.</p>}
+              {textUnavailable && <p>Text search is unavailable, so the passage view may be incomplete.</p>}
             </div>
           )}
-        </aside>
-      </div>
+          {(graphStatus === "unsupported" || graphStatus === "no_entity") && (
+            <p className="small muted graph-explorer-notice">The graph planner did not run a family-claim query for this wording; the passages below come from text search.</p>
+          )}
+          <LiveEvidenceGraph answer={evidence} onSelectEvidence={focus} mode="explore" />
+          <section className="live-section" aria-label="Source evidence">
+            <div className="section-title">
+              <h2>Source evidence</h2>
+              <span className="small muted">{evidence.Sources.length} selected items · no answer generated</span>
+            </div>
+            {evidence.Sources.length ? (
+              <div className="live-source-list">
+                {evidence.Sources.map((source) => <SourceCard key={source.label} source={source} answer={evidence} hot={hot === source.label} />)}
+              </div>
+            ) : (
+              <p className="muted">No evidence was selected for this search. Try another name or a more specific question.</p>
+            )}
+          </section>
+          <div className="callout blue graph-explorer-notice">
+            Passage links show retrieval and provenance. They do not assert family relationships. A family link needs an approved,
+            passage-backed claim; the <Link to="/case-study">case study</Link> explains the current graph coverage.
+          </div>
+        </>
+      )}
     </div>
-  );
-}
-
-function PathGraph({ elements, pathIds, onTap }: { elements: ElementDefinition[]; pathIds: Set<string>; onTap: (d: Record<string, unknown>) => void }) {
-  const theme = useTheme();
-  // Encode the path as a highlight key the wrapper can apply.
-  return (
-    <CyGraph
-      elements={elements}
-      key={theme}
-      style={graphStyle(GRAPH_COLORS[theme])}
-      layout={{ name: "cose", animate: false, randomize: false, nodeRepulsion: () => 400000, idealEdgeLength: () => 80, nodeOverlap: 40, componentSpacing: 90, gravity: 0.3, numIter: 2500, padding: 30 } as LayoutOptions}
-      onTap={onTap}
-      pathIds={[...pathIds]}
-    />
   );
 }

@@ -195,7 +195,7 @@ export default function AnswerView({ q }: { q: PilotQuestion }) {
           <h2 style={{ fontSize: 15, margin: "0 0 10px" }}>Figures in the evidence</h2>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {[...figures.entries()].map(([name, type]) => (
-              <Link key={name} to="/graph" className="chip-link">
+              <Link key={name} to={"/graph?q=" + encodeURIComponent(name)} className="chip-link">
                 <i className="dot" style={{ background: TYPE_COLORS[type] }} />
                 {name}
               </Link>

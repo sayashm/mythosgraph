@@ -7,9 +7,10 @@ reviewed family claims from Neo4j. The last recorded local setup had six
 source catalog records but **no approved family claims**, so its live answers
 relied on text evidence. The evaluated run cannot demonstrate a graph benefit.
 
-The React site has two distinct paths: typed questions call the live API;
-suggested examples replay a recorded 24-question pilot. The /graph page shows
-a hand-checked extraction pilot, not claims accepted into the live graph.
+Typed questions call the live API; suggested examples replay a recorded
+24-question pilot. The `/graph` page searches the local corpus without an
+answer-model call and shows the retrieved passages, editions and any accepted
+family claims returned by the live graph.
 Tasks 9.1–9.7 are implemented locally. The [case study](docs/phase9_case_study.md)
 reports the measured results and limits. Phase 9 closure awaits independent
 fresh-checkout verification.
@@ -151,9 +152,9 @@ infrastructure and review work.
 ## Limits and publication state
 
 - The last recorded local Neo4j catalog had six source metadata records and no approved
-  family claims or reviewed conflict links. The /graph showcase displays
-  hand-checked pilot claims separately. Graph quality cannot yet be judged
-  from live answers.
+  family claims or reviewed conflict links. The `/graph` explorer shows live
+  text evidence without inventing family edges. Graph quality cannot yet be
+  judged from live answers.
 - The entity registry and controlled question grammar cover only a subset of
   names and relational phrasings. The Phase 8 graph planner had no executable
   plan on its 60 questions.
