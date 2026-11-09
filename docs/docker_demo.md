@@ -30,5 +30,7 @@ validated answers using the configured OpenAI model; an unrelated question
 returned `insufficient_evidence`. The first model load and query took about
 21 seconds and peaked near 1 GiB of process memory. Docker Compose syntax
 validated, but container startup and linux/amd64 and linux/arm64 execution
-remain unverified because the local Docker daemon did not respond and the
-host had insufficient free disk for the image build.
+remain unverified because the local Docker daemon did not respond, even after
+free disk space increased to about 10 GiB. The finished 1.43 GiB package was
+also rebuilt outside the macOS synced Documents folder so its files remain
+stored locally rather than offloaded by the system.
