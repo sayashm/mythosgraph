@@ -16,13 +16,16 @@ redistribution status. It copies their processed passages and chunks, subsets
 the existing vectors in matching order, and copies the pinned EmbeddingGemma
 2 model snapshot. It verifies all copied hashes and reports package size.
 The original PDF text, provisional-license editions, raw downloads, Neo4j
-snapshot, local `.env`, and development directory are excluded.
+snapshot, local `.env`, and development directory are excluded from the
+reproducible package build. The owner may add a private `.env` after packaging.
 
 Give the reviewer the resulting directory and its `DEMO_README.md`. The API
 starts only after it verifies the package and builds the Qdrant index from the
 included vectors. The public portfolio is built separately and never calls
-this API. The reviewer's key stays in their local `.env`, which is excluded
-from Docker build context.
+this API. For a reviewer without an OpenAI account, the owner can supply a
+private `.env` alongside `compose.yaml`. Compose passes it to the API container;
+`.dockerignore` excludes it from the image. Anyone who receives that file can
+read and use the key, so do not publish the configured package.
 
 On macOS arm64, local (non-container) verification indexed 1,278 chunks and
 returned verified citations from CPU retrieval. Three live questions produced

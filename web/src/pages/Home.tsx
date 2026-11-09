@@ -115,9 +115,6 @@ export default function Home() {
               ? " This local demo lets you ask new questions; the site also shows recorded pilot answers and evaluation results."
               : " This site shows recorded pilot answers, an extracted claim graph, and evaluation results using static data."}
           </p>
-          <p className="home-project-link">
-            <a href="https://github.com/sayashm/mythosgraph" target="_blank" rel="noreferrer">View project on GitHub (private repository) ↗</a>
-          </p>
           {form("ask-main", true)}
           <p className="small muted" style={{ margin: "22px 0 0" }}>Or open a recorded pilot answer:</p>
           <div className="suggestions">

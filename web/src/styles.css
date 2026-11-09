@@ -563,11 +563,6 @@ section {
   max-width: 560px;
 }
 
-.home-project-link {
-  margin: 0 0 28px;
-  font-size: 14px;
-}
-
 .badge-line {
   display: inline-flex;
   align-items: center;

@@ -13,9 +13,11 @@ the package.
 1. Install Docker Desktop or Docker Engine with Compose. Allocate at least
    6 GiB of memory to Docker; allow roughly 6 GiB of free disk space for the
    package, image layers, and Qdrant volume.
-2. Copy `.env.example` to `.env`. Enter a restricted OpenAI project key in
-   `OPENAI_API_KEY` and a model supported by the Responses API structured
-   output in `MYTHOSGRAPH_MODEL`. Keep `.env` outside Git.
+2. If the project owner supplied a private `.env` file with the package, keep
+   it in this directory. Otherwise copy `.env.example` to `.env` and enter an
+   OpenAI project key in `OPENAI_API_KEY` and a model supported by the
+   Responses API structured output in `MYTHOSGRAPH_MODEL`. Keep `.env` outside
+   Git. A reviewer using an owner-supplied `.env` needs no OpenAI account.
 3. In this directory run `docker compose up -d`. Compose builds the local API
    image on first use; use `docker compose up -d --build` after updating it.
 4. Open http://localhost:3000. Use the Ask page for a new question. The
@@ -39,11 +41,14 @@ a short, trusted review, not multi-user authentication. Every new question
 can incur OpenAI charges. Use a separate restricted OpenAI project key with
 an enforced spending limit if your account offers one.
 
-Anyone who receives `.env` can read and use its API key. Docker does not hide
-the key from the recipient. Deliver the key separately only to a trusted
-reviewer, or have the reviewer provide their own. After the review, revoke
-the project key in the OpenAI dashboard. For rotation, replace the value in
-`.env`, run `docker compose up -d --force-recreate api`, and revoke the old key.
+Anyone who receives `.env` can read and use its API key, and their requests
+are charged to the owner's project. Docker does not hide the key from the
+recipient. Prefer a dedicated project key with a short expiration and an
+enforced spend limit. Send the key only to a trusted reviewer, ideally through
+a separate secure channel. Do not publish a package containing `.env` or
+upload it to GitHub. After the review, revoke the key in the OpenAI dashboard.
+For rotation, replace the value in `.env`, run
+`docker compose up -d --force-recreate api`, and revoke the old key.
 
 ## What the live answer means
 
