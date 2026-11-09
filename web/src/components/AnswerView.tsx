@@ -57,7 +57,7 @@ export default function AnswerView({ q }: { q: PilotQuestion }) {
         <article className="answer-card fade-in" aria-label="Answer">
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
             <span className="eyebrow" style={{ margin: 0 }}>
-              Answer
+              Recorded pilot answer
             </span>
             <span className={`pill ${VERDICT[q.verdict][0]}`}>{VERDICT[q.verdict][1]}</span>
             <span className={`pill ${FAITHFUL[q.faithful][0]}`}>{FAITHFUL[q.faithful][1]}</span>

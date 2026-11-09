@@ -1,13 +1,15 @@
 # MythosGraph website
 
 Front-end for MythosGraph (Vite + React + TypeScript, Cytoscape.js), light and dark themes.
-The Ask form uses the local FastAPI service; recorded pilot answers and the other showcase pages use exported JSON.
+The default build is a recorded-only static portfolio. The local Docker build enables
+the FastAPI question and corpus explorer views. Both use the same recorded JSON exports.
 
 ## Run
 
 ```bash
 npm --prefix web ci
 npm --prefix web run build
+npm --prefix web run build:live      # local Docker frontend
 npm --prefix web run dev             # http://localhost:5173
 ```
 
@@ -15,9 +17,11 @@ The recorded pilot pages work from tracked `src/data/*.json` without local
 databases. `web/scripts/export_data.py` is only for regenerating those exports
 when the original ignored pilot run and corpus are present. For a fresh
 checkout and live answers, follow the [complete local run guide](../docs/phase9_local_run.md).
-Start the API on `127.0.0.1:8000` using [the API guide](../docs/phase9_api.md).
-Vite proxies `/api` to it. A deployed site needs a same-origin `/api` proxy;
-using `VITE_API_BASE_URL` for another origin also requires API CORS changes.
+For the static GitHub Pages build and publishing process, see
+[the Pages guide](../docs/github_pages.md). Start the local API on
+`127.0.0.1:8000` using [the API guide](../docs/phase9_api.md).
+Vite proxies `/api` to it in local development. The static build has no API calls;
+the Docker build uses a same-origin reverse proxy.
 See [the UI guide](../docs/phase9_ui.md) and
 [live error-state guide](../docs/phase9_errors.md). The live question view
 distinguishes unsupported answers from unavailable search, graph and model

@@ -1,8 +1,18 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import AnswerView from "../components/AnswerView";
-import LiveQuestion from "../components/LiveQuestion";
 import { questions, stats } from "../data";
+import { LIVE_MODE } from "../config";
+
+const LiveQuestion = LIVE_MODE ? lazy(() => import("../components/LiveQuestion")) : null;
+
+function closestQuestions(text: string) {
+  const terms = new Set(text.toLowerCase().match(/[a-z]+/g) ?? []);
+  return [...questions].sort((a, b) => {
+    const score = (q: string) => (q.toLowerCase().match(/[a-z]+/g) ?? []).filter((word) => terms.has(word)).length;
+    return score(b.question) - score(a.question);
+  }).slice(0, 5);
+}
 
 const SUGGESTED = ["a07", "a09", "a05", "a15", "o02"];
 
@@ -29,6 +39,13 @@ export default function Home() {
   const ask = (text: string) => {
     const t = text.trim();
     if (!t) return;
+    if (!LIVE_MODE) {
+      const exact = questions.find((item) => item.question.toLowerCase() === t.toLowerCase());
+      if (exact) {
+        setParams({ q: exact.id });
+        return;
+      }
+    }
     setParams({ ask: t });
   };
 
@@ -53,7 +70,7 @@ export default function Home() {
         maxLength={4000}
       />
       <button type="submit" className="btn">
-        Ask live
+        {LIVE_MODE ? "Ask live" : "Find recorded answer"}
       </button>
     </form>
   );
@@ -66,8 +83,18 @@ export default function Home() {
         </div>
         {current ? (
           <AnswerView key={current.id} q={current} />
+        ) : LIVE_MODE && LiveQuestion ? (
+          <Suspense fallback={<div className="container">Loading answer view…</div>}><LiveQuestion key={asked} question={asked!} /></Suspense>
         ) : (
-          <LiveQuestion key={asked} question={asked!} />
+          <div className="container" style={{ padding: "48px 24px 64px", maxWidth: 760 }}>
+            <div className="callout blue"><b>This question has no recorded answer.</b> This static portfolio replays evaluated pilot questions. The local Docker demo can answer new questions with live retrieval and OpenAI.</div>
+            <h2 style={{ fontSize: 18, margin: "28px 0 12px" }}>Recorded questions you can open</h2>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start" }}>
+              {closestQuestions(asked!).map((item) => (
+                <button key={item.id} type="button" className="chip" onClick={() => setParams({ q: item.id })}>{item.question}</button>
+              ))}
+            </div>
+          </div>
         )}
       </>
     );
@@ -81,9 +108,11 @@ export default function Home() {
             <i className="dot" style={{ background: "var(--accent)" }} />
             Hesiod and Pseudo-Apollodorus · {stats.sources} editions · {stats.chunks.toLocaleString()} indexed passages
           </span>
-          <h1>Ask the Greek myths.</h1>
+          <h1>{LIVE_MODE ? "Ask the Greek myths." : "Explore the Greek myths."}</h1>
           <p className="lead">
-            Ask the local evidence-backed system a question. Inspect the answer, its cited passages, editions and any reviewed graph claims.
+            {LIVE_MODE
+              ? "Ask the local evidence-backed system a question. Inspect the answer, its cited passages, editions and any reviewed graph claims."
+              : "Explore recorded pilot answers, cited passages, extracted pilot claims, and the evaluation results. This public site uses static data."}
           </p>
           {form("ask-main", true)}
           <p className="small muted" style={{ margin: "22px 0 0" }}>Or open a recorded pilot answer:</p>
@@ -98,7 +127,9 @@ export default function Home() {
             })}
           </div>
           <p className="small muted" style={{ marginTop: 28 }}>
-            Live answers require the local API, Qdrant and a configured answer model. The {stats.questions} recorded pilot answers remain available above.
+            {LIVE_MODE
+              ? `Live answers require the local API, Qdrant and a configured answer model. The ${stats.questions} recorded pilot answers remain available above.`
+              : `This public demo contains ${stats.questions} recorded pilot answers. New questions require the separate local Docker application.`}
           </p>
         </section>
       </div>

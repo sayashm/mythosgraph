@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { CONCEPTS, GROUPS } from "../content/concepts";
 import VectorSpace from "../components/VectorSpace";
 
@@ -27,9 +28,9 @@ export default function Concepts() {
             <div key={g}>
               <div className="toc-group">{g}</div>
               {CONCEPTS.filter((c) => c.group === g).map((c) => (
-                <a key={c.id} href={`#${c.id}`}>
+                <Link key={c.id} to={{ hash: `#${c.id}` }}>
                   {c.term}
-                </a>
+                </Link>
               ))}
             </div>
           ))}

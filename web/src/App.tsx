@@ -1,15 +1,18 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
 import HowItWorks from "./pages/HowItWorks";
 import Concepts from "./pages/Concepts";
-import GraphPage from "./pages/GraphPage";
+import StaticGraphPage from "./pages/StaticGraphPage";
 import Results from "./pages/Results";
 import CaseStudy from "./pages/CaseStudy";
 import Sources from "./pages/Sources";
 import Roadmap from "./pages/Roadmap";
 import About from "./pages/About";
 import { setTheme, useTheme } from "./theme";
+import { LIVE_MODE } from "./config";
+
+const GraphPage = LIVE_MODE ? lazy(() => import("./pages/GraphPage")) : StaticGraphPage;
 
 const LINKS = [
   { to: "/", label: "Ask", end: true },
@@ -43,7 +46,9 @@ export default function App() {
 
   useEffect(() => {
     setOpen(false);
-    if (!hash) window.scrollTo(0, 0);
+    if (hash) {
+      requestAnimationFrame(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView());
+    } else window.scrollTo(0, 0);
   }, [pathname, hash]);
 
   return (
@@ -83,7 +88,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/architecture" element={<HowItWorks />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
-          <Route path="/graph" element={<GraphPage />} />
+          <Route path="/graph" element={<Suspense fallback={<div className="container">Loading graph…</div>}><GraphPage /></Suspense>} />
           <Route path="/concepts" element={<Concepts />} />
           <Route path="/results" element={<Results />} />
           <Route path="/case-study" element={<CaseStudy />} />
