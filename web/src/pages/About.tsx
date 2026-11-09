@@ -1,10 +1,8 @@
 import { ABOUT } from "../content/about";
 
-function Todo({ what }: { what: string }) {
-  return <span className="todo">add {what} in src/content/about.ts</span>;
-}
-
 export default function About() {
+  const links = ABOUT.links.filter((link) => link.url);
+
   return (
     <div className="container">
       <section className="page-head">
@@ -13,32 +11,33 @@ export default function About() {
           <div>
             <div className="eyebrow">About me</div>
             <h1 style={{ marginBottom: 8 }}>{ABOUT.name}</h1>
-            <p className="lead" style={{ marginBottom: 12 }}>
-              {ABOUT.role ?? <Todo what="your role" />}
-              {ABOUT.location && <span className="muted"> · {ABOUT.location}</span>}
-            </p>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              {ABOUT.links.map((l) =>
-                l.url ? (
-                  <a key={l.label} className="btn ghost" style={{ padding: "6px 14px" }} href={l.url} target="_blank" rel="noreferrer">
-                    {l.label}
+            {(ABOUT.role || ABOUT.location) && (
+              <p className="lead" style={{ marginBottom: 12 }}>
+                {ABOUT.role}
+                {ABOUT.role && ABOUT.location && " · "}
+                {ABOUT.location}
+              </p>
+            )}
+            {links.length > 0 && (
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                {links.map((link) => (
+                  <a key={link.label} className="btn ghost" style={{ padding: "6px 14px" }} href={link.url!} target="_blank" rel="noreferrer">
+                    {link.label}
                   </a>
-                ) : (
-                  <span key={l.label} className="pill">
-                    {l.label}: <Todo what="link" />
-                  </span>
-                ),
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      <div className="grid grid-2" style={{ alignItems: "start" }}>
-        <div className="card">
-          <h3>Who I am</h3>
-          <p className="muted">{ABOUT.bio ?? <Todo what="a short bio" />}</p>
-        </div>
+      <div className={`grid ${ABOUT.bio ? "grid-2" : ""}`} style={{ alignItems: "start" }}>
+        {ABOUT.bio && (
+          <div className="card">
+            <h3>Who I am</h3>
+            <p className="muted">{ABOUT.bio}</p>
+          </div>
+        )}
         <div className="card">
           <h3>Why MythosGraph</h3>
           <p className="muted">
@@ -46,7 +45,7 @@ export default function About() {
               <>
                 Myths are a hard test for AI systems: the same figure has several names, the sources disagree, and family trees need
                 multi-hop reasoning. That makes them a good place to build a retrieval system that cites everything and admits what
-                it does not know. <Todo what="your own reason" />
+                it does not know.
               </>
             )}
           </p>

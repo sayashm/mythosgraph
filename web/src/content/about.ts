@@ -1,5 +1,4 @@
-// Edit this file to personalise the About page. Fields left as null are shown
-// as visible placeholders so nothing invented reaches the page.
+// Edit this file to personalise the About page. Fields left as null stay hidden.
 
 export const ABOUT = {
   name: "Sajjad Ayashm",

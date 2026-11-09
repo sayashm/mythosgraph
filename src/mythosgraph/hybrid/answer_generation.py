@@ -50,6 +50,18 @@ SCHEMA = {
 }
 
 
+def answer_schema(*, incomplete):
+    if not incomplete:
+        return SCHEMA
+    return {
+        **SCHEMA,
+        "properties": {
+            **SCHEMA["properties"],
+            "insufficient_evidence": {"type": "boolean", "enum": [True]},
+        },
+    }
+
+
 def build_generation_input(question, fused):
     if fused.get("question") != question:
         raise ValueError("Fused context belongs to another question")
@@ -235,6 +247,7 @@ class HybridOpenAIClient:
 
 def generate_answer(question, fused, llm=None):
     prompt, labels, paths = build_generation_input(question, fused)
+    schema = answer_schema(incomplete=fused["incomplete"])
     record = {
         "question": question,
         "prompt_version": PROMPT_VERSION,
@@ -242,7 +255,7 @@ def generate_answer(question, fused, llm=None):
             fused["rendered_context"].encode("utf-8")
         ).hexdigest(),
         "schema_sha256": hashlib.sha256(
-            json.dumps(SCHEMA, sort_keys=True).encode("utf-8")
+            json.dumps(schema, sort_keys=True).encode("utf-8")
         ).hexdigest(),
         "valid": True,
         "validation_errors": [],
@@ -277,7 +290,7 @@ def generate_answer(question, fused, llm=None):
         }
     if llm is None:
         raise ValueError("Evidence generation requires a model client")
-    response = llm.generate(INSTRUCTIONS, prompt, SCHEMA)
+    response = llm.generate(INSTRUCTIONS, prompt, schema)
     record.update(response)
     errors = []
     if response.get("response_status") != "completed" or not response.get("raw_output"):

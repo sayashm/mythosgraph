@@ -110,6 +110,15 @@ def test_partial_answer_with_limitation_is_valid():
     assert generate_answer(QUESTION, fused, FakeLLM(value))["valid"]
 
 
+def test_incomplete_context_requires_gap_flag_in_model_schema():
+    fused = context()
+    fused["incomplete"] = True
+    llm = FakeLLM(payload())
+    result = generate_answer(QUESTION, fused, llm)
+    assert llm.calls[0][2]["properties"]["insufficient_evidence"]["enum"] == [True]
+    assert result["status"] == "invalid_output"
+
+
 def test_vector_evidence_is_citable():
     question = "Describe Zeus."
     fused = fuse_context(
