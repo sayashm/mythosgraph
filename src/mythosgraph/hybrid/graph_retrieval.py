@@ -4,6 +4,7 @@ import re
 import unicodedata
 from dataclasses import asdict, dataclass
 
+from neo4j import unit_of_work
 from neo4j.exceptions import DriverError, Neo4jError
 
 from mythosgraph.graph.conflicts import conflicts_transaction, evidence_claim_ids
@@ -14,7 +15,6 @@ from mythosgraph.graph.traversal import (
 )
 from mythosgraph.hybrid.entity_linking import link_question
 from mythosgraph.hybrid.routing import classify_question
-from neo4j import unit_of_work
 
 PLANNER_VERSION = "1.1"
 # Full-question grammars prevent silently dropping an unknown second name.
