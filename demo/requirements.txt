@@ -1,0 +1,12 @@
+# Direct runtime dependencies pinned to the source uv.lock versions.
+# Torch is installed separately from the CPU wheel index on amd64.
+fastapi==0.162.0
+jsonschema==4.26.0
+neo4j==6.4.1
+numpy==2.5.4
+openai==3.42.0
+python-dotenv==1.2.4
+qdrant-client==1.20.0
+sentence-transformers==6.2.0
+transformers==5.22.1
+uvicorn==0.54.0

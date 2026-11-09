@@ -33,9 +33,10 @@ npm --prefix web ci
 npm --prefix web run dev
 ```
 
-Open `http://127.0.0.1:5173/` and select a suggested question. These examples
+Open `http://127.0.0.1:5173/mythosgraph-site/` and select a suggested question. These examples
 use the tracked `web/src/data/*.json` exports and are labelled as recorded
-pilot answers. A typed question uses `/api/ask` and needs the live stack below.
+pilot answers. Use `npm --prefix web run dev:live` with the live stack below
+to send typed questions to `/api/ask`.
 Do not run `web/scripts/export_data.py` on a fresh checkout: it expects the
 ignored original pilot run log, while the tracked exports are sufficient for
 this view.
@@ -170,7 +171,7 @@ uv run uvicorn mythosgraph.api.app:app --host 127.0.0.1 --port 8000
 Terminal B:
 
 ```bash
-npm --prefix web run dev -- --host 127.0.0.1
+npm --prefix web run dev:live -- --host 127.0.0.1
 ```
 
 Open `http://127.0.0.1:5173/`. The Vite server proxies `/api/*` to the

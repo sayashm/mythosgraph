@@ -7,10 +7,10 @@ reviewed family claims from Neo4j. The last recorded local setup had six
 source catalog records but **no approved family claims**, so its live answers
 relied on text evidence. The evaluated run cannot demonstrate a graph benefit.
 
-Typed questions call the live API; suggested examples replay a recorded
-24-question pilot. The `/graph` page searches the local corpus without an
-answer-model call and shows the retrieved passages, editions and any accepted
-family claims returned by the live graph.
+The [public portfolio](https://sayashm.github.io/mythosgraph-site/) replays a
+recorded 24-question pilot and shows an extracted pilot claim graph. Its default
+build has no backend. In local live mode, typed questions call the API and
+`/graph` searches the local corpus without an answer-model call.
 Tasks 9.1–9.7 are implemented locally. The [case study](docs/phase9_case_study.md)
 reports the measured results and limits. Phase 9 closure awaits independent
 fresh-checkout verification.
@@ -25,8 +25,8 @@ npm --prefix web ci
 npm --prefix web run dev -- --host 127.0.0.1
 ```
 
-Open http://127.0.0.1:5173/ and select a suggested question. Typed questions
-need the live stack below. The older web/scripts/export_data.py expects an
+Open http://127.0.0.1:5173/mythosgraph-site/ and select a suggested question.
+Typed questions need the live stack below. The older web/scripts/export_data.py expects an
 ignored original pilot run log and is not a fresh-checkout setup step.
 
 ## Run live questions locally
@@ -44,7 +44,7 @@ After that setup, start the API and site in separate terminals:
 uv run uvicorn mythosgraph.api.app:app --host 127.0.0.1 --port 8000
 
 # Terminal B
-npm --prefix web run dev -- --host 127.0.0.1
+npm --prefix web run dev:live -- --host 127.0.0.1
 ```
 
 Vite proxies /api/* to FastAPI. GET /health checks the API process, not

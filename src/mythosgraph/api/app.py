@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from contextlib import ExitStack, asynccontextmanager, contextmanager
 from pathlib import Path
 from threading import Lock
@@ -64,7 +65,43 @@ class _LazyModel:
             raise ServiceUnavailable(
                 "Set MYTHOSGRAPH_MODEL and OPENAI_API_KEY to generate live answers."
             )
-        return HybridOpenAIClient(self.model).generate(*args)
+        return HybridOpenAIClient(
+            self.model,
+            max_output_tokens=int(os.getenv("MYTHOSGRAPH_MAX_OUTPUT_TOKENS", "1024")),
+        ).generate(*args)
+
+
+class RequestBudget:
+    """A small process-local budget for a temporary one-reviewer demo."""
+
+    def __init__(self):
+        self.per_minute = int(os.getenv("MYTHOSGRAPH_REQUESTS_PER_MINUTE", "6"))
+        self.total_limit = int(os.getenv("MYTHOSGRAPH_TOTAL_REQUESTS", "100"))
+        self.max_chars = int(os.getenv("MYTHOSGRAPH_MAX_QUESTION_CHARS", "400"))
+        if (
+            self.per_minute < 1
+            or self.total_limit < 1
+            or not 1 <= self.max_chars <= 4000
+        ):
+            raise ValueError("Invalid MythosGraph request limits")
+        self.times: list[float] = []
+        self.count = 0
+        self.lock = Lock()
+
+    def take(self, question: str) -> None:
+        if len(question) > self.max_chars:
+            raise HTTPException(status_code=422, detail="Question is too long.")
+        now = time.monotonic()
+        with self.lock:
+            self.times = [stamp for stamp in self.times if now - stamp < 60]
+            if self.count >= self.total_limit:
+                raise HTTPException(status_code=429, detail="Demo request cap reached.")
+            if len(self.times) >= self.per_minute:
+                raise HTTPException(
+                    status_code=429, detail="Demo rate limit reached; wait one minute."
+                )
+            self.count += 1
+            self.times.append(now)
 
 
 class ApiService:
@@ -130,7 +167,12 @@ class ApiService:
 
     def ask(self, question: str) -> dict:
         # The M1/8 GB target cannot safely load or run concurrent encoders.
-        with self._ask_lock:
+        if not self._ask_lock.acquire(blocking=False):
+            raise HTTPException(
+                status_code=429,
+                detail="Another question is running; try again shortly.",
+            )
+        try:
             with self.graph(required=False) as (driver, database):
                 return answer_hybrid(
                     question,
@@ -140,6 +182,8 @@ class ApiService:
                     driver,
                     database=database,
                 )
+        finally:
+            self._ask_lock.release()
 
     def explore(self, question: str) -> dict:
         """Search the same reviewed graph and corpus without a model call."""
@@ -165,6 +209,7 @@ class ApiService:
 
 def create_app(service: ApiService | None = None) -> FastAPI:
     service = service or ApiService()
+    budget = RequestBudget()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -185,6 +230,7 @@ def create_app(service: ApiService | None = None) -> FastAPI:
 
     @app.post("/ask")
     def ask(request: AskRequest):
+        budget.take(request.question)
         try:
             return service.ask(request.question)
         except ServiceUnavailable as exc:

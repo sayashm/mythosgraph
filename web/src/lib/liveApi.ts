@@ -30,11 +30,14 @@ function responseError(status: number, body: unknown): LiveRequestError {
   if (status === 502) {
     return new LiveRequestError("model", "The answer model is unavailable. Check its connection and try again.");
   }
+  if (status === 429) {
+    return new LiveRequestError("service", detail || "The demo request limit was reached. Wait briefly before trying again.");
+  }
   if (status === 503) {
     return new LiveRequestError("service", detail || "The local answer service is not ready. Check its configuration and try again.");
   }
   return new LiveRequestError("response", status === 422
-    ? "The question could not be accepted. Edit it and try again."
+    ? detail || "The question could not be accepted. Edit it and try again."
     : `The answer service returned HTTP ${status}. Try again after checking the API.`);
 }
 

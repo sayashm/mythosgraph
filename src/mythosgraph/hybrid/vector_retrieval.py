@@ -5,6 +5,8 @@ from pathlib import Path
 import numpy as np
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
+from mythosgraph.demo_runtime import MANIFEST as DEMO_MANIFEST
+from mythosgraph.demo_runtime import load_demo_corpus
 from mythosgraph.embeddings.store import (
     DEFAULT_CONFIG,
     load_corpus_embeddings,
@@ -34,14 +36,19 @@ class VectorRetriever:
 
     @classmethod
     def from_project(cls, root: Path, *, url=DEFAULT_QDRANT_URL, device="mps"):
-        chunks, _, manifest = load_corpus_embeddings(root, DEFAULT_CONFIG)
+        demo = (root / DEMO_MANIFEST).is_file()
+        if demo:
+            chunks, _, manifest, passages, sources = load_demo_corpus(root)
+        else:
+            chunks, _, manifest = load_corpus_embeddings(root, DEFAULT_CONFIG)
         spec = collection_spec(DEFAULT_CONFIG, manifest["dimension"])
         client = open_client(root, url)
         try:
             check_collection(client, spec)
             check_index_manifest(root, spec, manifest, client_mode(client))
-            sources = load_sources(root)
-            passages = load_passages(root, {c["source_id"] for c in chunks})
+            if not demo:
+                sources = load_sources(root)
+                passages = load_passages(root, {c["source_id"] for c in chunks})
             encoder = None
 
             def encode(texts):

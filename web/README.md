@@ -10,7 +10,8 @@ the FastAPI question and corpus explorer views. Both use the same recorded JSON 
 npm --prefix web ci
 npm --prefix web run build
 npm --prefix web run build:live      # local Docker frontend
-npm --prefix web run dev             # http://localhost:5173
+npm --prefix web run dev             # http://localhost:5173/mythosgraph-site/
+npm --prefix web run dev:live        # local API, http://localhost:5173
 ```
 
 The recorded pilot pages work from tracked `src/data/*.json` without local
@@ -31,7 +32,7 @@ services; browser requests have a two-minute deadline and manual retry.
 
 | Route | What it shows |
 |---|---|
-| `/` | Typed questions (`?ask=…`) call the live API and show the checked answer, citations, source editions and an interactive [live evidence graph](../docs/phase9_graph.md). Suggested examples (`?q=a07`) replay the 24 recorded pilot questions with coding-agent review labels and their separate pilot evidence graph |
+| `/` | Static mode opens recorded pilot answers. Live mode sends typed questions (`?ask=…`) to the API and shows checked answers, citations, source editions and an interactive [live evidence graph](../docs/phase9_graph.md). Suggested examples (`?q=a07`) replay the 24 recorded pilot questions. |
 | `/architecture` | Three-lane pipeline; each stage shows facts and a real artifact for "How did Perseus kill Medusa?" |
 | `/graph` | Live, model-free search of the local corpus: question → selected passages → editions, with approved Neo4j claims only when available |
 | `/concepts` | Terminology: theory plus how MythosGraph uses it |

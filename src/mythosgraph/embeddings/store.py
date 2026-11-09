@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -95,10 +96,11 @@ def load_sentence_transformer(config: EmbeddingConfig, device: str = "mps") -> A
     """Load the pinned model offline from the local Hugging Face cache."""
     from sentence_transformers import SentenceTransformer
 
+    model_path = os.getenv("MYTHOSGRAPH_EMBEDDING_PATH") or config.model.model_id
     model = SentenceTransformer(
-        config.model.model_id,
+        model_path,
         device=device,
-        revision=config.model.revision,
+        revision=None if model_path != config.model.model_id else config.model.revision,
         local_files_only=True,
     )
     # EmbeddingGemma's config has no real limit; set one explicitly.

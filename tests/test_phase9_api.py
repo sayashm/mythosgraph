@@ -8,7 +8,7 @@ import httpx
 from fastapi.testclient import TestClient
 from openai import APITimeoutError
 
-from mythosgraph.api.app import ApiService, ServiceUnavailable, create_app
+from mythosgraph.api.app import ApiService, ServiceUnavailable, _LazyModel, create_app
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -92,6 +92,35 @@ def test_ask_keeps_no_evidence_as_no_answer(monkeypatch):
         assert record["Relationships"] == []
         assert record["Retrieval"]["upstream_status"]["graph"] == "graph_unavailable"
         assert client.post("/ask", json={"question": "  "}).status_code == 422
+
+
+def test_live_answer_requires_server_side_credentials(monkeypatch):
+    service = ApiService(ROOT)
+    monkeypatch.setattr(service, "vector", lambda: OnePassageRetriever())
+    monkeypatch.setattr(service, "graph", no_graph)
+    service._llm = _LazyModel("example-model")
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    with TestClient(create_app(service)) as client:
+        response = client.post("/ask", json={"question": "Who bore Zeus?"})
+        assert response.status_code == 503
+        assert "OPENAI_API_KEY" in response.json()["detail"]
+
+
+def test_demo_request_budget_limits_repeated_answers(monkeypatch):
+    monkeypatch.setenv("MYTHOSGRAPH_REQUESTS_PER_MINUTE", "1")
+    monkeypatch.setenv("MYTHOSGRAPH_TOTAL_REQUESTS", "2")
+    monkeypatch.setenv("MYTHOSGRAPH_MAX_QUESTION_CHARS", "20")
+    service = ApiService(ROOT)
+    monkeypatch.setattr(service, "vector", lambda: EmptyRetriever())
+    monkeypatch.setattr(service, "graph", no_graph)
+    with TestClient(create_app(service)) as client:
+        assert (
+            client.post("/ask", json={"question": "Who bore Zeus?"}).status_code == 200
+        )
+        assert (
+            client.post("/ask", json={"question": "Who bore Zeus?"}).status_code == 429
+        )
+        assert client.post("/ask", json={"question": "x" * 21}).status_code == 422
 
 
 def test_relations_require_valid_id_and_live_graph(monkeypatch):
