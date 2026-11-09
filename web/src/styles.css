@@ -559,8 +559,13 @@ section {
 }
 
 .ask-hero .lead {
-  margin: 0 auto 32px;
+  margin: 0 auto 12px;
   max-width: 560px;
+}
+
+.home-project-link {
+  margin: 0 0 28px;
+  font-size: 14px;
 }
 
 .badge-line {
@@ -1877,6 +1882,13 @@ tr.best td {
   color: var(--bg);
   background: var(--text);
   flex: none;
+}
+
+.profile-photo {
+  object-fit: cover;
+  object-position: center 28%;
+  border: 2px solid var(--line-2);
+  background: var(--bg-muted);
 }
 
 .todo {

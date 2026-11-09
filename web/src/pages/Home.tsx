@@ -110,9 +110,13 @@ export default function Home() {
           </span>
           <h1>{LIVE_MODE ? "Ask the Greek myths." : "Explore the Greek myths."}</h1>
           <p className="lead">
+            MythosGraph retrieves passages from Greek mythology sources and builds answers with citations that readers can inspect.
             {LIVE_MODE
-              ? "Ask the local evidence-backed system a question. Inspect the answer, its cited passages, editions and any reviewed graph claims."
-              : "Explore recorded pilot answers, cited passages, extracted pilot claims, and the evaluation results. This public site uses static data."}
+              ? " This local demo lets you ask new questions; the site also shows recorded pilot answers and evaluation results."
+              : " This site shows recorded pilot answers, an extracted claim graph, and evaluation results using static data."}
+          </p>
+          <p className="home-project-link">
+            <a href="https://github.com/sayashm/mythosgraph" target="_blank" rel="noreferrer">View project on GitHub (private repository) ↗</a>
           </p>
           {form("ask-main", true)}
           <p className="small muted" style={{ margin: "22px 0 0" }}>Or open a recorded pilot answer:</p>

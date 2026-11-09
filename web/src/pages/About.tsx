@@ -7,7 +7,7 @@ export default function About() {
     <div className="container">
       <section className="page-head">
         <div className="about-hero">
-          <div className="avatar">{ABOUT.initials}</div>
+          <img className="avatar profile-photo" src={`${import.meta.env.BASE_URL}profile.png`} alt="Portrait of Sajjad Ayashm" />
           <div>
             <div className="eyebrow">About me</div>
             <h1 style={{ marginBottom: 8 }}>{ABOUT.name}</h1>
