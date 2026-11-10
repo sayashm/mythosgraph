@@ -99,6 +99,6 @@ The model snapshot is Google EmbeddingGemma 2 at commit
 Perseus XML editions are CC BY-SA 4.0; edition names, upstream URLs, and
 attribution are in `data/sources.json` and the application source view.
 Retain attribution and applicable ShareAlike terms when redistributing this
-package. Cross-platform Docker execution on linux/amd64 and linux/arm64
-needs verification on those hosts; the corpus and frontend were prepared on
-macOS arm64.
+package. The linux/arm64 containers were built and tested under Docker
+Desktop on macOS arm64, including a live OpenAI answer with validated
+citations. A native Linux host and linux/amd64 remain untested.
