@@ -5,11 +5,7 @@ ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
 WORKDIR /app
 COPY demo/requirements.txt /app/demo/requirements.txt
 RUN python -m venv /opt/venv && \
-    if [ "$(uname -m)" = "x86_64" ]; then \
-      pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.15.0; \
-    else \
-      pip install --no-cache-dir torch==2.15.0; \
-    fi && \
+    pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' && \
     pip install --no-cache-dir -r /app/demo/requirements.txt
 COPY src ./src
 COPY scripts ./scripts

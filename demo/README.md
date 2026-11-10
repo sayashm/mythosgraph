@@ -11,8 +11,9 @@ the package.
 ## Quick start
 
 1. Install Docker Desktop or Docker Engine with Compose. Allocate at least
-   6 GiB of memory to Docker; allow roughly 6 GiB of free disk space for the
-   package, image layers, and Qdrant volume.
+   6 GiB of memory to Docker; allow at least 12 GiB of free disk space for the
+   package, temporary build layers, image layers, and Qdrant volume. Check
+   that Docker Desktop's disk image also has room to grow.
 2. If the project owner supplied a private `.env` file with the package, keep
    it in this directory. Otherwise copy `.env.example` to `.env` and enter an
    OpenAI project key in `OPENAI_API_KEY` and a model supported by the
@@ -80,6 +81,11 @@ The answers are model outputs and may vary. Check their cited passages each time
   `docker compose up -d --build` again. Never paste the key into browser code.
 - Qdrant is unhealthy: inspect `docker compose logs qdrant`; ensure Docker
   has enough memory and disk. The index is rebuilt from included vectors.
+- Image build fails while extracting a layer with a read-only file system:
+  check free host and Docker Desktop disk-image space, then restart Docker
+  Desktop and retry `docker compose up -d --build`. The API Dockerfile uses
+  CPU-only PyTorch; `libtorch_cuda.so` in a new build points to an old image
+  layer or an outdated demo package.
 - Model load or query fails: inspect `docker compose logs api`; verify the
   model files against `data/demo/runtime_manifest.json` and allocate more RAM.
 - Missing or mismatched artifact: regenerate the package with

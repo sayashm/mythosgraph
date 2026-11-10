@@ -27,13 +27,13 @@ private `.env` alongside `compose.yaml`. Compose passes it to the API container;
 `.dockerignore` excludes it from the image. Anyone who receives that file can
 read and use the key, so do not publish the configured package.
 
-On macOS arm64, local (non-container) verification indexed 1,278 chunks and
-returned verified citations from CPU retrieval. Three live questions produced
-validated answers using the configured OpenAI model; an unrelated question
-returned `insufficient_evidence`. The first model load and query took about
-21 seconds and peaked near 1 GiB of process memory. Docker Compose syntax
-validated, but container startup and linux/amd64 and linux/arm64 execution
-remain unverified because the local Docker daemon did not respond, even after
-free disk space increased to about 10 GiB. The finished 1.43 GiB package was
-also rebuilt outside the macOS synced Documents folder so its files remain
-stored locally rather than offloaded by the system.
+On macOS arm64, Docker Desktop built the API image with PyTorch and torchvision
+CPU-only wheels. Qdrant, API, and web passed their health checks. The API
+indexed 1,278 licensed chunks; a new question returned an answer with two
+validated citations that resolved to displayed sources, and an unrelated
+question returned `insufficient_evidence`. The first container question took
+about 25 seconds. With the model loaded, the API used about 1 GiB of memory
+and Qdrant about 150 MiB. The build consumed several GiB of temporary disk
+space, so allow at least 12 GiB free before building. linux/amd64 and the
+reviewer's machine remain unverified. The finished package was built outside
+the macOS synced Documents folder so its files stay stored locally.
